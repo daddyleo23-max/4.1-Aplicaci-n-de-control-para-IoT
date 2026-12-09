@@ -755,3 +755,6 @@ body.control-expanded{overflow:hidden}
   #buyer-control button{min-height:34px;padding:7px 11px;border:1px solid #8c6928;border-radius:8px;background:#342b19;color:var(--yellow);font-size:12px}
   #buyer-control button:disabled{opacity:.45}
 }
+
+/* Acceso a la revisión local del modelo 5.4; sin alterar el control existente. */
+.twin-preview-link{margin-left:auto;margin-right:18px;color:#f7c447;text-decoration:none;font-size:13px;border:1px solid #8e773c;border-radius:9px;padding:8px 12px}.twin-preview-link small{display:block;color:#a5b3a7;font-size:9px}.twin-preview-link:hover{background:#f7c44710;color:#ffdd8a}@media(max-width:600px){.twin-preview-link{margin-right:8px;padding:6px 8px;font-size:11px}}

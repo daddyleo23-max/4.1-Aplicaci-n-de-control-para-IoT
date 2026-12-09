@@ -72,3 +72,7 @@ prueba conexión del microcontrolador. Un acuse SQL/HTTP no confirma movimiento
 físico. Las capturas locales no sustituyen teléfono real, HTTPS/WSS público ni
 las pruebas de tres plataformas con compañeros. Los fixtures de prueba deben
 identificarse antes de elegir datos para la entrega final.
+
+## Práctica 5.4 · modelo del montacargas con gancho
+
+En la rama `practica-5-4-gemelo-digital`, abrir `gemelo.html` para revisar el modelo propio articulado en DEMO local. [Guía de revisión y ejecución](docs/gemelo-5-4/README.md) · [referencias y medidas pendientes](docs/gemelo-5-4/MODELO-Y-MEDIDAS.md). Es la fase de geometría: todavía no integra las cuatro fuentes ni habilita REAL.

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#171e1b" />
+    <title>Gemelo 3D · Montacargas MODEL</title>
+    <link rel="icon" href="./assets/favicon.svg" />
+    <link rel="stylesheet" href="./css/twin/twin.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./assets/vendor/three/build/three.module.js",
+          "three/addons/": "./assets/vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="./js/twin/twin-viewer.js"></script>
+  </head>
+  <body>
+    <header class="twin-header">
+      <a href="./index.html" class="brand"
+        ><span aria-hidden="true">⬡</span
+        ><span>MODEL<small>CONTROL IoT</small></span></a
+      >
+      <nav>
+        <a href="./index.html">Volver a CONTROL</a
+        ><span class="active-section">GEMELO DIGITAL</span>
+      </nav>
+      <span class="header-badge"><i></i> DEMO LOCAL</span>
+    </header>
+    <main class="twin-layout">
+      <aside class="inspector">
+        <div class="intro">
+          <p class="eyebrow">TU VEHÍCULO, EN TRES DIMENSIONES</p>
+          <h1>Montacargas <span>con gancho.</span></h1>
+          <p class="description">
+            Una primera réplica de tu unidad, construida a partir de sus seis
+            vistas.
+          </p>
+        </div>
+        <div class="inspector-section">
+          <div class="section-title">
+            <h2>Revisar el modelo</h2>
+            <span>01 / GEOMETRÍA</span>
+          </div>
+          <p class="hint">
+            Arrastra para girar. Rueda o pellizca para acercarte.
+          </p>
+          <div class="camera-grid" aria-label="Vistas del modelo">
+            <button data-camera="front">Frente</button
+            ><button data-camera="rear">Atrás</button
+            ><button data-camera="left">Lateral izq.</button
+            ><button data-camera="right">Lateral der.</button
+            ><button data-camera="top">Arriba</button
+            ><button data-camera="bottom">Abajo</button>
+          </div>
+          <button class="wide-button" id="home-view">
+            Restablecer vista 3D
+          </button>
+        </div>
+        <div class="inspector-section">
+          <div class="section-title">
+            <h2>Articulaciones</h2>
+            <span>LOCAL</span>
+          </div>
+          <label for="lift"
+            >Elevación del gancho <output id="lift-value">0 %</output></label
+          ><input type="range" id="lift" min="0" max="100" value="0" step="1" />
+          <div class="range-labels"><span>Abajo</span><span>Arriba</span></div>
+          <label for="steer"
+            >Dirección trasera <output id="steer-value">0°</output></label
+          ><input
+            type="range"
+            id="steer"
+            min="-100"
+            max="100"
+            value="0"
+            step="1"
+          />
+          <div class="range-labels">
+            <span>Izquierda</span><span>Derecha</span>
+          </div>
+          <label class="check"
+            ><input id="show-load" type="checkbox" checked /> Mostrar carga
+            amarilla</label
+          >
+        </div>
+        <details class="inspector-section">
+          <summary>Probar movimiento local</summary>
+          <p class="hint">
+            Pulsos cortos del simulador. No se envía ninguna orden a AWS.
+          </p>
+          <div class="motion-grid">
+            <button data-command="ADELANTE">Avanzar</button
+            ><button data-command="ATRAS">Retroceder</button
+            ><button data-command="GIRAR_IZQUIERDA">Girar izq.</button
+            ><button data-command="GIRAR_DERECHA">Girar der.</button
+            ><button data-command="SUBIR_HORQUILLA">Subir gancho</button
+            ><button data-command="BAJAR_HORQUILLA">Bajar gancho</button>
+          </div>
+          <button id="reset-pose" class="wide-button">
+            Restablecer pose virtual
+          </button>
+        </details>
+        <details class="inspector-section">
+          <summary>Escala y proporciones</summary>
+          <p class="hint">
+            Valores provisionales deducidos de las fotografías. Las medidas
+            reales y el error dimensional están pendientes.
+          </p>
+          <label for="scale"
+            >Escala visual <output id="scale-value">1.00×</output></label
+          ><input id="scale" type="range" min="50" max="150" value="100" />
+          <dl id="dimensions"></dl>
+          <p class="hint">
+            Los límites y velocidades son estimaciones del simulador, no
+            mediciones del juguete.
+          </p>
+        </details>
+        <button class="stop" id="stop">
+          ■ DETENER <span>Escape · animación local</span>
+        </button>
+        <p class="safety-note">
+          REAL permanece deshabilitado durante la revisión del modelo. Sin
+          conexión a hardware ni cambios en el servidor.
+        </p>
+      </aside>
+      <section class="studio" aria-label="Visor tridimensional del montacargas">
+        <div class="studio-toolbar">
+          <div>
+            <span class="eyebrow">MODEL / MONTACARGAS</span
+            ><strong>Estudio del modelo</strong>
+          </div>
+          <div class="toolbar-actions">
+            <button id="reference" title="Comparar fotografías">
+              Comparar fotos</button
+            ><button id="export-model" title="Descargar modelo GLB">
+              Exportar GLB</button
+            ><button id="fullscreen" aria-label="Pantalla completa">⛶</button>
+          </div>
+        </div>
+        <div id="viewport">
+          <div class="loading" id="loading" role="status">
+            <span class="loading-symbol">⬡</span
+            ><strong>Construyendo tu montacargas…</strong
+            ><span>Geometría local · sin descargas externas</span>
+          </div>
+          <div class="viewport-top">
+            <span class="model-chip">MODELO ARTICULADO</span
+            ><span class="model-chip estimated">ESCALA PROVISIONAL</span>
+          </div>
+          <div class="view-caption">
+            <p id="view-label">Perspectiva ¾</p>
+            <span id="pose-state">Pose virtual estimada</span>
+          </div>
+          <div class="axis-legend" aria-hidden="true">
+            <span class="axis-y">Y ↑</span><span class="axis-x">X · frente</span
+            ><span class="axis-z">Z · lateral</span>
+          </div>
+        </div>
+        <div class="studio-status" aria-live="polite">
+          <span
+            ><i></i>
+            <strong id="model-state">Preparando geometría</strong></span
+          ><span id="last-command">Sin movimiento</span
+          ><span id="performance">FPS · sin medición</span>
+        </div>
+        <div class="model-notice">
+          <span>ⓘ</span>
+          <p>
+            <strong>Reconocible como tu unidad.</strong> Carrocería amarilla,
+            cabina negra, ruedas de distinto diámetro y accesorio frontal con
+            gancho. La pieza colgante es carga de demostración.
+          </p>
+        </div>
+      </section>
+    </main>
+    <dialog id="reference-dialog">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">REFERENCIAS DE TU VEHÍCULO</p>
+          <h2>Comparación de vistas</h2>
+        </div>
+        <button id="close-reference" aria-label="Cerrar comparación">✕</button>
+      </div>
+      <p class="hint">
+        Las fotos se usan sólo en esta copia local. Selecciona una vista y
+        compárala con la silueta 3D.
+      </p>
+      <div class="reference-tabs">
+        <button data-ref="left">Lateral izq.</button
+        ><button data-ref="front">Frente</button
+        ><button data-ref="right">Lateral der.</button
+        ><button data-ref="rear">Atrás</button
+        ><button data-ref="top">Arriba</button
+        ><button data-ref="bottom">Abajo</button>
+      </div>
+      <div class="reference-frame">
+        <img
+          id="reference-image"
+          alt="Fotografía de referencia del montacargas del usuario"
+        />
+        <p id="reference-missing" hidden>
+          Las fotografías originales no están incluidas en la publicación.
+          Consulta tu copia local de referencias.
+        </p>
+      </div>
+      <p class="hint">
+        Comparación visual pendiente de tu revisión; semejanza y dimensiones no
+        se presentan como certificadas.
+      </p>
+    </dialog>
+    <footer>
+      <span>CONTROL IoT / PRÁCTICA 5.4</span
+      ><span>León Hernández Iran Pascual · modelo propio en revisión</span>
+    </footer>
+    <script>
+      window.addEventListener("error", () => {
+        const e = document.getElementById("loading");
+        if (e && !e.hidden)
+          e.textContent =
+            "No se pudo abrir el visor. Revisa que WebGL esté disponible y que los módulos locales hayan cargado.";
+      });
+    </script>
+  </body>
+</html>

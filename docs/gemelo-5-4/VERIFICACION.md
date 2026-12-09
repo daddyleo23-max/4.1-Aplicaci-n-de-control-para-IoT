@@ -1,0 +1,9 @@
+# Verificación de la fase 1 · 9 de diciembre de 2026
+
+- 14 pruebas Node sobre el modelo, el integrador y el archivo GLB: jerarquías, desplazamiento de hijos, límites, entradas no finitas, ejes y signos, dirección trasera sin movimiento de centros, rodadura, pulsos que vencen aunque el fotograma llegue tarde, STOP y restablecimiento.
+- GLB binario validado: versión 2, longitud del encabezado correcta, nodos articulados preservados, metadatos de escala provisional y sin fotografías incrustadas. Peso final aproximado **5.70 MiB**, inferior al objetivo orientativo de 10 MB.
+- Visor abierto en navegador: modelo visible, seis cámaras revisadas, posiciones mínima/máxima de elevación, dirección trasera, carga visible, botón STOP y exportación GLB desde el navegador comprobados.
+- Revisión responsiva a 390 × 844 píxeles y en tamaño de portátil. STOP visible en ambos. Esto **no** equivale a medir FPS en un teléfono físico.
+- Los FPS visibles dependen de actividad/foco y posibles restricciones del navegador de revisión. No se presenta un valor sostenido certificado. El usuario puede comprobar su propia sesión en el indicador.
+- Fotografías de referencia locales accesibles desde Comparar fotos. Falta revisión final del usuario, medidas físicas, cálculo de errores y calibración mecánica.
+- No se probaron REAL, arbitraje de las cuatro fuentes ni WSS en esta fase; no están integrados todavía. No se enviaron órdenes al vehículo.
