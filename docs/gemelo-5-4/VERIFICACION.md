@@ -7,3 +7,11 @@
 - Los FPS visibles dependen de actividad/foco y posibles restricciones del navegador de revisión. No se presenta un valor sostenido certificado. El usuario puede comprobar su propia sesión en el indicador.
 - Fotografías de referencia locales accesibles desde Comparar fotos. Falta revisión final del usuario, medidas físicas, cálculo de errores y calibración mecánica.
 - No se probaron REAL, arbitraje de las cuatro fuentes ni WSS en esta fase; no están integrados todavía. No se enviaron órdenes al vehículo.
+
+## Pista recreativa · 2026-12-09
+
+- `npm run test:twin`: **21/21 pruebas aprobadas**. Incluye siete pruebas de física: reposo del remolque, enganche sólo de reversa, alineación/proximidad, remolcado, desenganche/reinicio, barreras, impacto sobre conos, freno y articulación al girar (algunas pruebas agrupan varios criterios).
+- Navegador local: mando sostenido y flecha de retroceso produjeron «Remolque enganchado»; avance arrastró el remolque y «Desenganchar» devolvió el estado libre. Reinicio restauró la pista. Sin errores de consola observados durante la revisión.
+- Vista adaptable revisada a 390×844 y escritorio. Se comprobó presentación del mando móvil; multitáctil y rendimiento del teléfono físico todavía requieren prueba del usuario.
+- Escenario fijo agrupado por material: 323 llamadas de dibujo observadas frente a 575 antes de agrupar, con el modelo y sombras incluidos. Los FPS observados en el navegador de escritorio no se atribuyen al teléfono físico.
+- Sin conexiones nuevas a AWS ni ejecución física. Esta ampliación DEMO no sustituye la integración REAL/WSS pendiente.

@@ -770,3 +770,89 @@ label {
     z-index: 6;
   }
 }
+/* Controls operate only on the local practice yard. */
+.trailer-state {
+  float: none;
+  display: block;
+  padding: 10px 12px;
+  margin: 12px 0;
+  background: #283329;
+  border: 1px solid #596446;
+  border-radius: 8px;
+  color: #f3ce68;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.drive-pad {
+  position: absolute;
+  right: 18px;
+  bottom: 38px;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(3, 46px);
+  gap: 5px;
+  padding: 10px;
+  background: rgba(25, 34, 30, 0.87);
+  border: 1px solid #667266;
+  border-radius: 14px;
+  box-shadow: 0 4px 20px #0002;
+}
+.drive-pad span {
+  grid-column: 1/4;
+  color: #e3ebdc;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  padding-bottom: 4px;
+}
+.drive-pad button {
+  width: 46px;
+  height: 44px;
+  padding: 0;
+  font-size: 24px;
+  color: #f6d46a;
+  background: #344139;
+  border: 1px solid #6a755b;
+  touch-action: none;
+  user-select: none;
+}
+.drive-pad button[data-drive="up"] {
+  grid-column: 2;
+}
+.drive-pad button[data-drive="left"] {
+  grid-column: 1;
+  grid-row: 3;
+}
+.drive-pad button[data-drive="down"] {
+  grid-column: 2;
+  grid-row: 3;
+}
+.drive-pad button[data-drive="right"] {
+  grid-column: 3;
+  grid-row: 3;
+}
+.drive-pad button.is-held {
+  background: #efbe35;
+  color: #1c251e;
+}
+.drive-pad[hidden] {
+  display: none;
+}
+@media (max-width: 740px) {
+  .drive-pad {
+    right: 10px;
+    bottom: 38px;
+    grid-template-columns: repeat(3, 44px);
+    padding: 8px;
+    gap: 4px;
+  }
+  .drive-pad button {
+    width: 44px;
+  }
+  .view-caption {
+    max-width: calc(100% - 175px);
+  }
+  .view-caption p {
+    font-size: 13px;
+  }
+}

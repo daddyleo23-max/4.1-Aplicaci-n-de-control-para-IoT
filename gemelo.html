@@ -11,7 +11,8 @@
       {
         "imports": {
           "three": "./assets/vendor/three/build/three.module.js",
-          "three/addons/": "./assets/vendor/three/examples/jsm/"
+          "three/addons/": "./assets/vendor/three/examples/jsm/",
+          "cannon-es": "./assets/vendor/cannon-es/cannon-es.js"
         }
       }
     </script>
@@ -37,6 +38,35 @@
           <p class="description">
             Una primera réplica de tu unidad, construida a partir de sus seis
             vistas.
+          </p>
+        </div>
+        <div class="inspector-section playground-panel">
+          <div class="section-title">
+            <h2>Pista de práctica</h2>
+            <span>DEMO</span>
+          </div>
+          <label class="check"
+            ><input id="yard-enabled" type="checkbox" checked /> Conos y
+            colisiones</label
+          >
+          <p class="hint">
+            Flechas o WASD: avanza, retrocede y gira. Suelta para frenar. Los
+            giros actúan sobre las ruedas traseras.
+          </p>
+          <p class="hint">
+            Retrocede alineado hacia el aro amarillo del remolque para
+            engancharlo. Después avanza para arrastrarlo.
+          </p>
+          <output id="trailer-state" class="trailer-state" aria-live="polite"
+            >Remolque libre · acércate de reversa</output
+          >
+          <div class="camera-grid">
+            <button id="yard-view">Ver toda la pista</button
+            ><button id="detach-trailer" disabled>Desenganchar</button>
+          </div>
+          <button id="reset-yard" class="wide-button">Reiniciar pista</button>
+          <p class="hint">
+            Física recreativa a escala estimada. Sin conexión al vehículo real.
           </p>
         </div>
         <div class="inspector-section">
@@ -114,8 +144,9 @@
           ><input id="scale" type="range" min="50" max="150" value="100" />
           <dl id="dimensions"></dl>
           <p class="hint">
-            Los límites y velocidades son estimaciones del simulador, no
-            mediciones del juguete.
+            La escala permanece en 1× mientras la pista está activa. Los límites
+            y velocidades son estimaciones del simulador, no mediciones del
+            juguete.
           </p>
         </details>
         <button class="stop" id="stop">
@@ -153,6 +184,21 @@
           <div class="view-caption">
             <p id="view-label">Perspectiva ¾</p>
             <span id="pose-state">Pose virtual estimada</span>
+          </div>
+          <div
+            class="drive-pad"
+            id="drive-pad"
+            aria-label="Conducción local: mantén pulsado"
+          >
+            <span>CONDUCIR · MANTÉN</span>
+            <button data-drive="up" aria-label="Mantener avance">↑</button>
+            <button data-drive="left" aria-label="Mantener giro izquierdo">
+              ←
+            </button>
+            <button data-drive="down" aria-label="Mantener retroceso">↓</button>
+            <button data-drive="right" aria-label="Mantener giro derecho">
+              →
+            </button>
           </div>
           <div class="axis-legend" aria-hidden="true">
             <span class="axis-y">Y ↑</span><span class="axis-x">X · frente</span

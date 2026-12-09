@@ -6,9 +6,11 @@
     "test:twin": "node --test tests/twin-*.test.js",
     "preview:twin": "python3 -m http.server 8084 --bind 127.0.0.1",
     "build:twin": "node tools/export-twin.mjs",
-    "vendor:three": "node tools/vendor-three.mjs"
+    "vendor:three": "node tools/vendor-three.mjs",
+    "vendor:physics": "node tools/vendor-physics.mjs"
   },
   "dependencies": {
+    "cannon-es": "0.20.0",
     "three": "0.187.0"
   }
 }

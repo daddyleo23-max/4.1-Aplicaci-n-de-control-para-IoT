@@ -2,16 +2,18 @@ import { MODEL_SPEC, COMMANDS } from "./twin-config.js";
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 /** Integrador local. No abre red, no conoce usuarios y no envía movimientos. */
 export class TwinMotion {
-  constructor(model, { onStop = () => {} } = {}) {
+  constructor(model, { onStop = () => {}, environment = null } = {}) {
     this.model = model;
     this.spec = model.spec || MODEL_SPEC;
     this.onStop = onStop;
+    this.environment = environment;
     this.reset();
   }
   reset() {
     this.stop("reset_visual");
     this.pose = { x: 0, z: 0, yaw: 0, lift: 0, steer: 0, distance: 0 };
     this.speedFactor = 1;
+    this.environment?.reset();
     this.model.root.position.set(0, 0, 0);
     this.model.root.rotation.y = 0;
     this.model.setLift(0);
@@ -41,6 +43,7 @@ export class TwinMotion {
   stop(reason = "stop_local") {
     const had = this.active;
     this.active = null;
+    this.environment?.brake();
     if (had) this.onStop(reason);
   }
   setLift(value) {
@@ -54,11 +57,18 @@ export class TwinMotion {
     this.pose.steer = this.model.setSteer(value);
   }
   update(delta) {
-    if (!Number.isFinite(delta) || delta <= 0 || !this.active) return;
+    if (!Number.isFinite(delta) || delta <= 0) return;
+    if (!this.active && !this.environment) return;
     // No recuperar tiempo perdido por una pestaña suspendida.
-    const dt = Math.min(delta, this.spec.maxDelta, this.active.remaining),
-      code = this.active.code;
-    const p = this.pose;
+    const dt = Math.min(
+        delta,
+        this.spec.maxDelta,
+        this.active?.remaining ?? this.spec.maxDelta,
+      ),
+      code = this.active?.code;
+    const p = this.pose,
+      previous = { ...this.pose };
+    const bounds = this.environment?.bounds ?? 0.4;
     let distance = 0;
     if (code === "ADELANTE" || code === "ATRAS") {
       distance =
@@ -76,13 +86,13 @@ export class TwinMotion {
       p.yaw += dyaw;
       p.x = clamp(
         fx + Math.cos(mid) * distance - Math.cos(p.yaw) * this.spec.frontAxleX,
-        -0.4,
-        0.4,
+        -bounds,
+        bounds,
       );
       p.z = clamp(
         fz - Math.sin(mid) * distance + Math.sin(p.yaw) * this.spec.frontAxleX,
-        -0.4,
-        0.4,
+        -bounds,
+        bounds,
       );
       p.distance += distance;
     } else if (code === "GIRAR_IZQUIERDA" || code === "GIRAR_DERECHA") {
@@ -95,14 +105,26 @@ export class TwinMotion {
       );
       if (p.lift === 0 || p.lift === this.spec.liftMax) {
         this.stop("limite_visual");
-        return;
       }
+    }
+    if (this.environment) {
+      const resolved = this.environment.step(dt, previous, p, {
+        reverse: code === "ATRAS",
+      });
+      const actualDistance = Math.hypot(
+        resolved.x - previous.x,
+        resolved.z - previous.z,
+      );
+      distance = Math.sign(distance) * actualDistance;
+      Object.assign(p, resolved);
     }
     this.model.root.position.set(p.x, 0, p.z);
     this.model.root.rotation.y = p.yaw;
     for (const wheel of this.model.wheels)
       wheel.spin.rotation.z -= distance / wheel.radius;
-    this.active.remaining -= delta;
-    if (this.active.remaining <= 1e-8) this.stop("plazo_local");
+    if (this.active) {
+      this.active.remaining -= delta;
+      if (this.active.remaining <= 1e-8) this.stop("plazo_local");
+    }
   }
 }

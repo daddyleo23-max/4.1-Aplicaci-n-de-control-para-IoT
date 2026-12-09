@@ -4,6 +4,8 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import { buildForklift } from "./twin-model.js";
 import { TwinMotion } from "./twin-motion.js";
+import { TwinPlayground } from "./twin-playground.js";
+import { buildPlaygroundView } from "./twin-playground-view.js";
 import { DIMENSIONS } from "./twin-config.js";
 const $ = (id) => document.getElementById(id);
 const viewport = $("viewport"),
@@ -19,7 +21,7 @@ let renderer,
   lastCommand = "Sin movimiento";
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xdce2de);
-scene.fog = new THREE.Fog(0xdce2de, 0.75, 2.2);
+scene.fog = new THREE.Fog(0xdce2de, 8, 20);
 const camera = new THREE.PerspectiveCamera(34, 1, 0.005, 12);
 const motionLabels = {
   ADELANTE: "Avanzar",
@@ -30,7 +32,11 @@ const motionLabels = {
   BAJAR_HORQUILLA: "Bajar gancho",
   DETENER: "DETENER",
 };
-let motion;
+let motion, playground, yard;
+const heldKeys = new Set(),
+  heldPointers = new Map();
+let driving = false,
+  steeringInput = false;
 const floorGroup = new THREE.Group();
 scene.add(floorGroup);
 const plane = new THREE.Mesh(
@@ -80,16 +86,16 @@ grid.material.transparent = true;
 grid.material.opacity = 0.32;
 floorGroup.add(grid);
 const key = new THREE.DirectionalLight(0xfff7e4, 2.8);
-key.position.set(0.25, 0.65, 0.35);
+key.position.set(1.1, 2.2, 1.2);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
 Object.assign(key.shadow.camera, {
-  left: -0.65,
-  right: 0.65,
-  top: 0.65,
-  bottom: -0.65,
+  left: -1.5,
+  right: 1.5,
+  top: 1.5,
+  bottom: -1.5,
   near: 0.02,
-  far: 2,
+  far: 5,
 });
 key.shadow.normalBias = 0.0007;
 key.shadow.bias = -0.00004;
@@ -100,6 +106,10 @@ fill.position.set(-0.45, 0.35, -0.45);
 scene.add(fill);
 scene.add(new THREE.HemisphereLight(0xf9fffa, 0x7e877c, 1.3));
 const perspectives = {
+  yard: {
+    label: "Pista de práctica · física local",
+    direction: [0.7, 1.2, 0.9],
+  },
   iso: { label: "Perspectiva ¾", direction: [1, 0.65, 1.05] },
   front: { label: "Vista frontal", direction: [1, 0.03, 0] },
   rear: { label: "Vista posterior", direction: [-1, 0.03, 0] },
@@ -113,7 +123,9 @@ function setView(name = "iso") {
   currentView = name;
   const p = perspectives[name] || perspectives.iso;
   model.root.updateMatrixWorld(true);
-  const bounds = new THREE.Box3().setFromObject(model.root),
+  const targetObject =
+    name === "yard" && yard?.root.visible ? yard.root : model.root;
+  const bounds = new THREE.Box3().setFromObject(targetObject),
     center = bounds.getCenter(new THREE.Vector3()),
     size = bounds.getSize(new THREE.Vector3());
   const direction = new THREE.Vector3(...p.direction).normalize();
@@ -128,7 +140,7 @@ function setView(name = "iso") {
     tanH = tanV * camera.aspect;
   let distance = 0;
   // Ajustar por cajas de cada pieza, evitando los grandes espacios vacíos de la caja global.
-  model.root.traverse((part) => {
+  targetObject.traverse((part) => {
     if (!part.isMesh) return;
     if (part.isInstancedMesh) {
       if (!part.boundingBox) part.computeBoundingBox();
@@ -158,12 +170,12 @@ function setView(name = "iso") {
   controls.enableDamping = true;
   controls.dampingFactor = 0.065;
   controls.minDistance = 0.12;
-  controls.maxDistance = 2.5;
+  controls.maxDistance = 7;
   controls.maxPolarAngle = Math.PI;
   controls.target.copy(center);
   controls.update();
   floorGroup.visible = name !== "bottom";
-  renderer.render(scene,camera);
+  renderer.render(scene, camera);
   text("view-label", p.label);
   for (const button of document.querySelectorAll("[data-camera]"))
     button.classList.toggle("is-active", button.dataset.camera === name);
@@ -193,6 +205,12 @@ function resize() {
   renderer.setSize(width, height, false);
 }
 function stop(reason = "DETENER local") {
+  heldKeys.clear();
+  heldPointers.clear();
+  driving = false;
+  steeringInput = false;
+  for (const b of document.querySelectorAll("[data-drive]"))
+    b.classList.remove("is-held");
   motion?.stop(reason);
   lastCommand = reason;
   text("last-command", reason);
@@ -200,9 +218,63 @@ function stop(reason = "DETENER local") {
 function render(now) {
   frame = 0;
   if (document.hidden) return;
-  const dt = Math.min((now - last) / 1000, 0.05);
+  const dt = (now - last) / 1000;
   last = now;
+  const pressed = new Set([...heldKeys, ...heldPointers.values()]);
+  const enabled = !!motion.environment;
+  const direction = enabled
+    ? Number(pressed.has("up")) - Number(pressed.has("down"))
+    : 0;
+  const turn = enabled
+    ? Number(pressed.has("left")) - Number(pressed.has("right"))
+    : 0;
+  if (turn) {
+    motion.pose.steer = model.setSteer(
+      motion.pose.steer + turn * model.spec.turnRate * Math.min(dt, 0.05),
+    );
+    steeringInput = true;
+  } else if (steeringInput) {
+    motion.pose.steer = model.setSteer(
+      THREE.MathUtils.damp(motion.pose.steer, 0, 12, Math.min(dt, 0.05)),
+    );
+    if (Math.abs(motion.pose.steer) < 0.002) {
+      motion.pose.steer = model.setSteer(0);
+      steeringInput = false;
+    }
+  }
+  if (direction) {
+    motion.command(direction > 0 ? "ADELANTE" : "ATRAS", { durationMs: 150 });
+    driving = true;
+    text(
+      "last-command",
+      direction > 0 ? "Avance · mantén pulsado" : "Reversa · mantén pulsado",
+    );
+  } else if (driving) {
+    motion.stop();
+    driving = false;
+    text("last-command", "Mando liberado · DETENER local");
+  }
+  const previous = { ...motion.pose };
   motion.update(dt);
+  if (enabled) {
+    yard.sync();
+    $("detach-trailer").disabled = !playground.attached;
+    text(
+      "trailer-state",
+      playground.attached
+        ? "Remolque enganchado · listo para arrastrar"
+        : "Remolque libre · acércate de reversa",
+    );
+    if (currentView !== "yard") {
+      const shift = new THREE.Vector3(
+        motion.pose.x - previous.x,
+        0,
+        motion.pose.z - previous.z,
+      );
+      controls.target.add(shift);
+      camera.position.add(shift);
+    }
+  }
   contact.position.set(motion.pose.x, 0, motion.pose.z);
   contact.rotation.y = motion.pose.yaw;
   contact.scale.copy(model.root.scale);
@@ -248,7 +320,11 @@ try {
   pmrem.dispose();
   model = buildForklift();
   scene.add(model.root);
+  playground = new TwinPlayground();
+  yard = buildPlaygroundView(playground);
+  scene.add(yard.root);
   motion = new TwinMotion(model, {
+    environment: playground,
     onStop: (reason) => {
       text(
         "last-command",
@@ -265,7 +341,8 @@ try {
     if (model) setView(currentView);
   }).observe(viewport);
   resize();
-  setView();
+  setView("yard");
+  $("scale").disabled = true;
   loading.hidden = true;
   text("model-state", "Modelo listo · DEMO sin red");
   frame = requestAnimationFrame(render);
@@ -298,14 +375,14 @@ $("lift").oninput = () => {
   if (!motion) return;
   motion.setLift((Number($("lift").value) / 100) * model.spec.liftMax);
   reflectPose();
-  renderer.render(scene,camera);
+  renderer.render(scene, camera);
   text("last-command", "Elevación ajustada localmente");
 };
 $("steer").oninput = () => {
   if (!motion) return;
   motion.setSteer((Number($("steer").value) / 100) * model.spec.maxSteer);
   reflectPose();
-  renderer.render(scene,camera);
+  renderer.render(scene, camera);
   text("last-command", "Dirección trasera ajustada localmente");
 };
 $("show-load").onchange = () => model?.setLoadVisible($("show-load").checked);
@@ -316,7 +393,9 @@ $("scale").oninput = () => {
 };
 $("stop").onclick = () => stop();
 $("reset-pose").onclick = () => {
+  stop();
   motion?.reset();
+  yard?.sync();
   reflectPose();
   setView();
   text("last-command", "Pose virtual restablecida; sin efecto físico");
@@ -328,11 +407,104 @@ for (const button of document.querySelectorAll("[data-command]"))
       text("last-command", lastCommand);
     }
   };
+const keyMap = {
+  ArrowUp: "up",
+  ArrowDown: "down",
+  ArrowLeft: "left",
+  ArrowRight: "right",
+  w: "up",
+  s: "down",
+  a: "left",
+  d: "right",
+};
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     stop();
+    return;
+  }
+  if (
+    !motion?.environment ||
+    e.altKey ||
+    e.ctrlKey ||
+    e.metaKey ||
+    $("reference-dialog").open ||
+    e.target.closest("input,textarea,select,[contenteditable]")
+  )
+    return;
+  const action = keyMap[e.key] || keyMap[e.key.toLowerCase()];
+  if (action) {
+    e.preventDefault();
+    if (!e.repeat || heldKeys.has(action)) heldKeys.add(action);
   }
 });
+document.addEventListener("keyup", (e) => {
+  const action = keyMap[e.key] || keyMap[e.key.toLowerCase()];
+  if (action) {
+    heldKeys.delete(action);
+    if ((action === "up" || action === "down") && driving) {
+      motion?.stop();
+      driving = false;
+    }
+  }
+});
+for (const b of document.querySelectorAll("[data-drive]")) {
+  b.addEventListener("pointerdown", (e) => {
+    if (!motion?.environment) return;
+    e.preventDefault();
+    b.setPointerCapture(e.pointerId);
+    heldPointers.set(e.pointerId, b.dataset.drive);
+    b.classList.add("is-held");
+  });
+  const release = (e) => {
+    heldPointers.delete(e.pointerId);
+    b.classList.remove("is-held");
+    if (driving) {
+      motion?.stop();
+      driving = false;
+    }
+  };
+  b.addEventListener("pointerup", release);
+  b.addEventListener("pointercancel", release);
+  b.addEventListener("lostpointercapture", release);
+}
+$("yard-view").onclick = () => setView("yard");
+$("reset-yard").onclick = () => {
+  stop();
+  playground.reset();
+  motion.reset();
+  yard.sync();
+  reflectPose();
+  setView("yard");
+};
+$("detach-trailer").onclick = () => {
+  stop();
+  playground.detach();
+  text("trailer-state", "Remolque desenganchado");
+};
+$("yard-enabled").onchange = () => {
+  stop();
+  const enabled = $("yard-enabled").checked;
+  motion.environment = enabled ? playground : null;
+  motion.reset();
+  playground.reset();
+  yard.sync();
+  yard.root.visible = enabled;
+  $("drive-pad").hidden = !enabled;
+  $("scale").disabled = enabled;
+  $("yard-view").disabled = !enabled;
+  $("reset-yard").disabled = !enabled;
+  $("detach-trailer").disabled = true;
+  model.setScale(1);
+  $("scale").value = "100";
+  text("scale-value", "1.00×");
+  text(
+    "trailer-state",
+    enabled
+      ? "Remolque libre · acércate de reversa"
+      : "Pista desactivada · inspección del modelo",
+  );
+  setView(enabled ? "yard" : "iso");
+};
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     stop("Pausa de pestaña · DETENER local");

@@ -43,3 +43,13 @@ node tools/export-twin.mjs
 Se verifica geometría sin NaN, jerarquía y movimientos de hijos, centros fijos en dirección, límites, signos, duración de pulso y STOP. El archivo GLB se puede inspeccionar con cualquier visor compatible con glTF e instancias. El objetivo orientativo de tamaño es menos de 10 MB; se mide el archivo generado, no se inventa el resultado.
 
 La medición física, comparación de errores dimensionales, validación en móvil físico, arbitraje joystick/gestos/sensores/voz y sincronización REAL/WSS quedan pendientes. Las pruebas de las prácticas anteriores no se atribuyen automáticamente a esta integración nueva.
+
+## Pista recreativa local
+
+La pista se activa al abrir el visor: 16 conos dinámicos con gravedad, barreras fijas con colisión y un remolque articulado. Usa flechas o WASD, o mantén los botones del mando táctil. Se pueden combinar avance/retroceso y dirección; al soltar el avance se frena. Escape, STOP, pérdida de foco y ocultar la pestaña cancelan la entrada. Las flechas no interceptan los campos de formulario.
+
+El remolque está aparcado detrás del montacargas. Retrocede alineado hacia su aro amarillo: el enganche exige una separación menor de 2.4 cm, orientación dentro de 30° y maniobra lenta. Una unión física entre los puntos de acople permite arrastrarlo y girar. «Desenganchar» frena y retira esa unión; tiene una espera breve para evitar reengancharse inmediatamente. «Reiniciar pista» restablece vehículo, conos y remolque. «Ver toda la pista» encuadra el patio; las vistas del modelo siguen al vehículo. Arrastrar y pellizcar/rueda siguen controlando la cámara.
+
+La física utiliza **cannon-es 0.20.0 (MIT)**, distribuido localmente en `assets/vendor/cannon-es/` y reproducible con `npm run vendor:physics`. `twin-playground.js` mantiene el mundo físico; `twin-playground-view.js` sus representaciones. Las piezas estáticas se agrupan por material para reducir llamadas de dibujo.
+
+**Alcance:** demostración recreativa, sin REST, WSS ni órdenes a hardware. Masas, fricción, velocidad y geometrías de colisión son aproximaciones. El montacargas y el remolque se mantienen sobre el plano con dirección y giro articulado; los conos sí pueden volcar en 3D. No se simulan suspensión, vuelco del vehículo, colisiones detalladas del gancho/carga ni seguridad industrial. La escala queda fijada a 1× con la pista activa para conservar la correspondencia entre forma visual y colisión. El GLB exporta sólo el modelo del montacargas, sin incluir la pista.
