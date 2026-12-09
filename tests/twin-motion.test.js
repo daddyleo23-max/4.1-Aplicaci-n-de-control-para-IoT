@@ -115,3 +115,21 @@ test("trayectoria izquierda/derecha conserva ruedas y cambia de sentido en rever
     }
   }
 });
+
+test("velocidad alterna 1× y 2×, duplica avance y reset recupera normal", () => {
+  motion.reset();
+  motion.command("ADELANTE");
+  tick(0.2);
+  const normal = motion.pose.x;
+  motion.reset();
+  motion.command("VELOCIDAD");
+  assert.equal(motion.speedFactor, 2);
+  motion.command("ADELANTE");
+  tick(0.2);
+  assert.ok(Math.abs(motion.pose.x - 2 * normal) < 1e-8);
+  motion.command("VELOCIDAD");
+  assert.equal(motion.speedFactor, 1);
+  motion.command("VELOCIDAD");
+  motion.reset();
+  assert.equal(motion.speedFactor, 1);
+});

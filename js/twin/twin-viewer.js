@@ -30,9 +30,63 @@ const motionLabels = {
   GIRAR_DERECHA: "Giro derecho",
   SUBIR_HORQUILLA: "Subir gancho",
   BAJAR_HORQUILLA: "Bajar gancho",
+  SONIDO: "Claxon",
+  VELOCIDAD: "Velocidad",
   DETENER: "DETENER",
 };
 let motion, playground, yard;
+let audioContext;
+const sounding = new Set();
+function silenceHorn() {
+  for (const oscillator of sounding) {
+    try {
+      oscillator.stop();
+    } catch {}
+  }
+  sounding.clear();
+}
+async function soundHorn() {
+  try {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) throw new Error("Audio no disponible");
+    audioContext ||= new Context();
+    await audioContext.resume();
+    if (document.hidden) return;
+    silenceHorn();
+    const now = audioContext.currentTime;
+    const gain = audioContext.createGain();
+    gain.connect(audioContext.destination);
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.075, now + 0.018);
+    gain.gain.setValueAtTime(0.075, now + 0.22);
+    gain.gain.linearRampToValueAtTime(0, now + 0.3);
+    let remaining = 2;
+    for (const frequency of [392, 523]) {
+      const oscillator = audioContext.createOscillator();
+      oscillator.type = "triangle";
+      oscillator.frequency.value = frequency;
+      oscillator.connect(gain);
+      sounding.add(oscillator);
+      oscillator.onended = () => {
+        sounding.delete(oscillator);
+        oscillator.disconnect();
+        if (!--remaining) gain.disconnect();
+      };
+      oscillator.start(now);
+      oscillator.stop(now + 0.32);
+    }
+    text("last-command", "Claxon local · sonido del navegador");
+  } catch {
+    text("last-command", "Claxon: el navegador no permitió reproducir audio");
+  }
+}
+function reflectSpeed() {
+  if (!motion) return;
+  const fast = motion.speedFactor > 1,
+    label = fast ? "Velocidad · 2×" : "Velocidad · 1×";
+  if ($("speed").textContent !== label) $("speed").textContent = label;
+  $("speed").setAttribute("aria-pressed", String(fast));
+}
 const heldKeys = new Set(),
   heldPointers = new Map();
 let driving = false,
@@ -205,6 +259,7 @@ function resize() {
   renderer.setSize(width, height, false);
 }
 function stop(reason = "DETENER local") {
+  silenceHorn();
   heldKeys.clear();
   heldPointers.clear();
   driving = false;
@@ -281,6 +336,7 @@ function render(now) {
   controls.update();
   renderer.render(scene, camera);
   reflectPose();
+  reflectSpeed();
   frames++;
   if (now - lastStat >= 1000) {
     const fps = Math.round((frames * 1000) / (now - lastStat));
@@ -390,6 +446,20 @@ $("scale").oninput = () => {
   const v = Number($("scale").value) / 100;
   model?.setScale(v);
   text("scale-value", v.toFixed(2) + "×");
+};
+$("horn").onclick = () => {
+  if (motion?.command("SONIDO")) void soundHorn();
+};
+$("speed").onclick = () => {
+  if (motion?.command("VELOCIDAD")) {
+    reflectSpeed();
+    text(
+      "last-command",
+      motion.speedFactor > 1
+        ? "Velocidad rápida · 2×"
+        : "Velocidad normal · 1×",
+    );
+  }
 };
 $("stop").onclick = () => stop();
 $("reset-pose").onclick = () => {

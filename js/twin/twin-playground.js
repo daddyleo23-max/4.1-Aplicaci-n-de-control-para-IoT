@@ -81,6 +81,8 @@ export class TwinPlayground {
       fixedRotation: true,
       linearDamping: 0,
       allowSleep: false,
+      // Slow toy motion must wake resting cones on contact (engine threshold).
+      sleepSpeedLimit: 0.005,
     });
     // Planar toy approximation: wheels supply vertical support; engine solves lateral contacts.
     this.vehicle.linearFactor.set(1, 0, 1);
@@ -94,12 +96,25 @@ export class TwinPlayground {
       new C.Box(new C.Vec3(0.019, 0.14, 0.061)),
       new C.Vec3(0.135, 0.075, 0),
     );
+    // Approximate wheel envelopes so side contacts match the visible tires.
+    for (const z of [-0.064, 0.064]) {
+      this.vehicle.addShape(
+        new C.Box(new C.Vec3(0.037, 0.034, 0.013)),
+        new C.Vec3(0.077, -0.038, z),
+      );
+      this.vehicle.addShape(
+        new C.Box(new C.Vec3(0.03, 0.027, 0.012)),
+        new C.Vec3(-0.097, -0.045, z),
+      );
+    }
     this.world.addBody(this.vehicle);
     this.trailer = new C.Body({
       mass: 0.45,
       linearDamping: 0.15,
       angularDamping: 0.3,
       allowSleep: false,
+      // Slow toy motion must wake resting cones on contact (engine threshold).
+      sleepSpeedLimit: 0.005,
     });
     this.trailer.angularFactor.set(0, 1, 0);
     this.trailer.linearFactor.set(1, 0, 1);

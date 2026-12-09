@@ -15,3 +15,9 @@
 - Vista adaptable revisada a 390×844 y escritorio. Se comprobó presentación del mando móvil; multitáctil y rendimiento del teléfono físico todavía requieren prueba del usuario.
 - Escenario fijo agrupado por material: 323 llamadas de dibujo observadas frente a 575 antes de agrupar, con el modelo y sombras incluidos. Los FPS observados en el navegador de escritorio no se atribuyen al teléfono físico.
 - Sin conexiones nuevas a AWS ni ejecución física. Esta ampliación DEMO no sustituye la integración REAL/WSS pendiente.
+
+### Corrección de conos en reposo y controles auxiliares
+
+- **24/24 pruebas aprobadas**. La prueba anterior de impacto inmediato no detectaba el caso de conos dormidos: el motor exigía velocidad de contacto superior a la velocidad del vehículo para despertarlos. Se ajustó el umbral del cuerpo móvil, conservando el reposo de los conos para rendimiento.
+- Nueva regresión: esperar 6 segundos, confirmar reposo, chocar a 0.06 y 0.12 m/s y verificar desplazamiento mayor de 3.5 cm. Se verifica además que 2× duplica la distancia y que reiniciar restaura 1×.
+- Navegador: alternar velocidad mostró 2× y su estado activo; pulsar claxon produjo el estado «sonido del navegador» sin errores de consola. La audibilidad depende del volumen y dispositivo del usuario.

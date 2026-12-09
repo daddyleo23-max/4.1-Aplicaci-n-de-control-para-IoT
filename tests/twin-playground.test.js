@@ -106,3 +106,25 @@ test("remolque articula en curvas conservando el punto de enganche", () => {
   assert.ok(Number.isFinite(m.pose.yaw));
   model.dispose();
 });
+
+test("conos dormidos se despiertan y desplazan con impacto lento tras esperar", () => {
+  for (const speed of [0.06, 0.12]) {
+    const p = new TwinPlayground();
+    let pose = { x: 0.15, z: 0.18, yaw: 0 };
+    p.setVehiclePose(pose);
+    advance(p, pose, 6);
+    const cone = p.cones[0],
+      before = cone.position.clone();
+    assert.equal(
+      cone.sleepState,
+      2,
+      "la prueba debe comenzar con el cono dormido",
+    );
+    pose = advance(p, pose, 5, speed);
+    assert.ok(
+      cone.position.distanceTo(before) > 0.035,
+      `cono inmóvil a ${speed} m/s`,
+    );
+    assert.ok(pose.x > 0.25, "el cono no se convierte en una pared estática");
+  }
+});

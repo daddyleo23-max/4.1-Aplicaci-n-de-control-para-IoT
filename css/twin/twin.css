@@ -856,3 +856,19 @@ label {
     font-size: 13px;
   }
 }
+.drive-pad #horn {
+  grid-column: 1;
+  grid-row: 4;
+  font-size: 11px;
+}
+.drive-pad #speed {
+  grid-column: 2/4;
+  grid-row: 4;
+  width: auto;
+  font-size: 12px;
+  font-weight: 700;
+}
+.drive-pad #speed[aria-pressed="true"] {
+  background: #efbe35;
+  color: #1c251e;
+}

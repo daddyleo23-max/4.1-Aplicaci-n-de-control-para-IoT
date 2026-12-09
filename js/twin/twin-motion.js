@@ -33,7 +33,7 @@ export class TwinMotion {
     )
       return false;
     if (code === "VELOCIDAD") {
-      this.speedFactor = this.speedFactor === 1 ? 1.5 : 1;
+      this.speedFactor = this.speedFactor === 1 ? 2 : 1;
       return true;
     }
     if (code === "SONIDO") return true; // Representación de estado; no simula sonido físico.
