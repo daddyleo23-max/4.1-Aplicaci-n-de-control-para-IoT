@@ -76,10 +76,10 @@ export class TwinMotion {
         this.speedFactor *
         dt *
         (code === "ATRAS" ? -1 : 1);
-      // Modelo de bicicleta con dirección trasera, confirmado por el usuario.
-      // El eje delantero avanza según su orientación; el trasero determina la curva.
+      // Trayectoria del mando: izquierda/derecha determinan el sentido del giro.
+      // Conservar la orientación visual del eje trasero validada por el usuario.
       const wheelbase = this.spec.frontAxleX - this.spec.rearAxleX,
-        dyaw = (-distance * Math.tan(p.steer)) / wheelbase;
+        dyaw = (distance * Math.tan(p.steer)) / wheelbase;
       const fx = p.x + Math.cos(p.yaw) * this.spec.frontAxleX,
         fz = p.z - Math.sin(p.yaw) * this.spec.frontAxleX,
         mid = p.yaw + dyaw / 2;

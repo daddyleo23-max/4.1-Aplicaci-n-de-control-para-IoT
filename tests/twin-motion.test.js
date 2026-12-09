@@ -45,12 +45,12 @@ test("girar orienta eje trasero sin hacer rotar el chasis detenido", () => {
   assert.equal(motion.pose.x, 0);
   motion.command("ADELANTE");
   tick(0.2);
-  assert.ok(motion.pose.yaw < 0);
+  assert.ok(motion.pose.yaw > 0);
   // Con dirección trasera, la cola barre al exterior de la curva.
   // Verificar el eje delantero, no el origen del chasis situado detrás de él.
   const frontAxleZ =
     motion.pose.z - Math.sin(motion.pose.yaw) * model.spec.frontAxleX;
-  assert.ok(frontAxleZ > 0);
+  assert.ok(frontAxleZ < 0);
 });
 test("elevación continua respeta límite y mantiene unión gancho/carga", () => {
   motion.reset();
@@ -89,4 +89,29 @@ test("restablecer pose sólo afecta al modelo y deja movimiento detenido", () =>
     distance: 0,
   });
   assert.equal(motion.active, null);
+});
+
+test("trayectoria izquierda/derecha conserva ruedas y cambia de sentido en reversa", () => {
+  for (const [command, sign] of [
+    ["GIRAR_IZQUIERDA", 1],
+    ["GIRAR_DERECHA", -1],
+  ]) {
+    for (const [drive, direction] of [
+      ["ADELANTE", 1],
+      ["ATRAS", -1],
+    ]) {
+      motion.reset();
+      motion.command(command);
+      tick(0.3);
+      const steer = motion.pose.steer;
+      assert.ok(steer * sign > 0);
+      motion.command(drive);
+      tick(0.2);
+      assert.ok(
+        motion.pose.yaw * sign * direction > 0,
+        `${command} / ${drive}`,
+      );
+      assert.equal(motion.pose.steer, steer);
+    }
+  }
 });
