@@ -492,6 +492,15 @@ export function buildForklift(options = {}) {
       cabin,
     );
   // Columna, tablero y volante de tres radios.
+  // Caja de apoyo que une el tablero y los pilares inclinados con la plataforma.
+  box(
+    "dashboard_support_box",
+    [0.060, 0.036, 0.112],
+    [0.065, 0.090, 0],
+    "black",
+    cabin,
+    0.002,
+  );
   const dash = box(
     "dashboard_column",
     [0.018, 0.071, 0.051],
