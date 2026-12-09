@@ -1029,11 +1029,11 @@ export function buildForklift(options = {}) {
       return value;
     },
     setSteer(angle) {
-      if (!Number.isFinite(angle)) return wheels[1].pivot.rotation.y;
+      if (!Number.isFinite(angle)) return -wheels[1].pivot.rotation.y;
       const value = THREE.MathUtils.clamp(angle, -spec.maxSteer, spec.maxSteer);
       for (const w of wheels)
-        if (w.pivot.name.startsWith("wheel_rear_")) w.pivot.rotation.y = value;
-      steeringSpin.rotation.z = -value * 2.5;
+        if (w.pivot.name.startsWith("wheel_rear_")) w.pivot.rotation.y = -value;
+      steeringSpin.rotation.z = value * 2.5;
       return value;
     },
     setLoadVisible(value) {

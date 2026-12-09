@@ -51,9 +51,14 @@ test("dirección gira las ruedas traseras sobre centros fijos; delanteras intact
     assert.ok(
       w.pivot.getWorldPosition(new Vector3()).distanceTo(origins[i]) < 1e-8,
     );
-    close(w.pivot.rotation.y, i % 2 === 1 ? max : 0);
+    close(w.pivot.rotation.y, i % 2 === 1 ? -max : 0);
   }
   close(model.setSteer(NaN), max);
+  model.setSteer(-max);
+  for (const w of model.wheels) {
+    close(w.pivot.rotation.y, w.pivot.name.startsWith("wheel_rear_") ? max : 0);
+  }
+  close(model.setSteer(NaN), -max);
   model.setSteer(0);
 });
 test("geometría completa sin NaN, escala y dimensiones provisionales coherentes", () => {
