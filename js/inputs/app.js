@@ -1,3 +1,8 @@
+import {
+  inputUnitMode,
+  remoteInputAllowed,
+  inputUnitConfirmation,
+} from "./unit-policy.js";
 import { ControlArbiter } from "./control-arbiter.js";
 import { cameraInput } from "./camera-input.js?v=workspace-20261210-r2";
 import { sensorInput } from "./sensor-input.js?v=sensor-buttons-20261210-r5";
@@ -41,8 +46,7 @@ export function initializeInputs({
       commands().length &&
       wsOnline &&
       hasControlGrant() &&
-      (source === "joystick" ||
-        (config.vehicleId === 25 && $("input-test-unit").checked)),
+      remoteInputAllowed(source, scope().unit, $("input-test-unit").checked),
     );
   function render(state) {
     document.body.dataset.inputSource = state.source;
@@ -51,9 +55,22 @@ export function initializeInputs({
     $("input-remote").checked = state.remote;
     $("input-remote").disabled =
       state.switching || (!state.remote && !ready(state.source));
-    $("input-mode-label").textContent =
-      (state.remote ? "AWS" : "DEMO") + " · " + labels[state.source];
     $("input-test-label").hidden = state.source === "joystick";
+    $("input-unit-confirmation").textContent = inputUnitConfirmation(
+      scope().unit,
+    );
+    $("input-test-unit").disabled =
+      inputUnitMode(scope().unit) === "unsupported";
+    $("input-mode-label").textContent =
+      (state.remote
+        ? scope().unit === 1
+          ? "AWS · FÍSICO"
+          : scope().unit === 25
+            ? "AWS · PRUEBA"
+            : "AWS"
+        : "DEMO") +
+      " · " +
+      labels[state.source];
     for (const source of ["camera", "sensors", "voice"])
       $("input-" + source).hidden = state.source !== source;
     const signature = state.source + "|" + state.remote;
@@ -69,7 +86,9 @@ export function initializeInputs({
         state.remote
           ? "AWS habilitado para la unidad " +
               config.vehicleId +
-              ". Una sola fuente activa; el gemelo espera eventos WSS."
+              (config.vehicleId === 1
+                ? " · MONT-001 FÍSICO. Las órdenes llegan al ESP32 mediante el puente USB."
+                : ". Una sola fuente activa; el gemelo espera eventos WSS.")
           : "DEMO local: las órdenes sólo animan el gemelo. AWS desactivado.",
       );
       bindings();
@@ -137,7 +156,7 @@ export function initializeInputs({
       router.source !== "joystick"
     )
       void router.emergency(
-        "Confirmación de prueba retirada; AWS desactivado.",
+        "Confirmación de operación retirada; AWS desactivado.",
       );
     render(router.state());
   };
