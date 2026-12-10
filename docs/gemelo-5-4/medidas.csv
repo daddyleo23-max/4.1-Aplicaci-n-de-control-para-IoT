@@ -1,0 +1,11 @@
+magnitud,unidad,real_medida,virtual_provisional,error_relativo_porcentaje,estado
+largo_carroceria,cm,,27.5,,estimado
+ancho_carroceria,cm,,11.2,,estimado
+altura_cabina,cm,,26.6,,estimado
+altura_mastil,cm,,29.4,,estimado
+diametro_rueda_delantera,cm,,7.4,,estimado
+diametro_rueda_trasera,cm,,6.0,,estimado
+distancia_ejes,cm,,17.4,,estimado
+separacion_ruedas,cm,,12.8,,estimado
+recorrido_elevacion,cm,,10.5,,estimado
+limite_direccion_por_lado,grados,,25.7,,estimado

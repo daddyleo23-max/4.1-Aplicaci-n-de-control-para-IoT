@@ -59,3 +59,5 @@ export function connectWebSocket() {
   open();
   return () => { closedByUser = true; clearTimeout(timer); socket?.close(1000, 'Cierre de la aplicación'); };
 }
+
+export { VehicleEventChannel } from './ws-channel.js';

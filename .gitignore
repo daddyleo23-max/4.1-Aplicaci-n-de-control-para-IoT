@@ -9,3 +9,7 @@ __pycache__/
 respaldos_rds/
 inventario_rds_*.json
 permisos_rds_*.json
+
+# Desarrollo 5.4
+node_modules/
+.referencias/
