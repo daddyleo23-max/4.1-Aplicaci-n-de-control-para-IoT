@@ -68,22 +68,24 @@ function configureAuthPanel() {
 configureAuthPanel();
 
 function sendCommand(command, { priority = false, secondary = null } = {}) {
-  if (!command || command.activo === false || command.activo === 0) return;
-  if (stopInFlight && !priority) { feedback('Espera a que termine DETENER antes de iniciar otro movimiento.'); return; }
-  if (demoRunning && command.nombre?.toUpperCase() !== 'DETENER') { feedback('Cancela la DEMO antes de enviar otro comando.', 'DEMO ACTIVA'); return; }
+  if (!command || command.activo === false || command.activo === 0) return false;
+  if (stopInFlight && !priority) { feedback('Espera a que termine DETENER antes de iniciar otro movimiento.'); return false; }
+  if (demoRunning && command.nombre?.toUpperCase() !== 'DETENER') { feedback('Cancela la DEMO antes de enviar otro comando.', 'DEMO ACTIVA'); return false; }
   const epoch = ++requestEpoch;
   const accountToken = currentToken();
   const vehicleId = config.vehicleId;
   const submit = async () => {
     // No ejecutar un movimiento encolado que ya fue reemplazado o soltado.
-    if (!priority && epoch !== requestEpoch) return;
-    if (config.sessionAuth && (!accountToken || accountToken !== currentToken() || vehicleId !== config.vehicleId)) return;
+    if (!priority && epoch !== requestEpoch) return false;
+    if (config.sessionAuth && (!accountToken || accountToken !== currentToken() || vehicleId !== config.vehicleId)) return false;
     if (epoch === requestEpoch || priority) feedback(`Enviando ${command.nombre}…`, command.nombre);
     try {
       const response = await api.move(command.id_comando, secondary?.id_comando || null);
       if (epoch === requestEpoch || priority) feedback(`Aceptado por API · HTTP ${response.status}`, command.nombre);
+      return true;
     } catch (error) {
       if (epoch === requestEpoch || priority) feedback(error instanceof ApiError ? error.message : 'No se pudo enviar el comando.', command.nombre);
+      return false;
     }
   };
   const pending = commandQueue.then(submit, submit);
@@ -92,6 +94,7 @@ function sendCommand(command, { priority = false, secondary = null } = {}) {
 }
 
 async function stopVehicle() {
+  document.dispatchEvent(new CustomEvent('iot:stop-inputs'));
   if (stopInFlight) return;
   stopInFlight = true;
   requestEpoch += 1;
@@ -199,6 +202,7 @@ document.addEventListener('iot:choose-demo', event => {
 });
 document.addEventListener('iot:account-session', () => {
   if (!config.sessionAuth) return;
+  document.dispatchEvent(new CustomEvent('iot:stop-inputs'));
   closeSocket();
   initialLoadEpoch++;
   clearVehicleSelection();
@@ -215,7 +219,9 @@ document.addEventListener('iot:account-session', () => {
   feedback('Selecciona un vehículo en Mi cuenta.', 'EN ESPERA');
   setStatus('status-ws', 'offline', 'Sin vehículo', 'Selecciona una unidad autorizada.');
 });
+document.addEventListener('iot:ws-state', event => { if(event.detail?.state==='offline') { document.dispatchEvent(new CustomEvent('iot:stop-inputs')); void stopVehicle(); } });
 document.addEventListener('iot:select-vehicle', () => {
+  document.dispatchEvent(new CustomEvent('iot:stop-inputs'));
   if (!config.sessionAuth || !currentToken()) return;
   closeSocket();
   requestEpoch++;
