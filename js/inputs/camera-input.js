@@ -2,7 +2,7 @@ import { Camera } from "./vision/camera.js";
 import { HandTracker, connections } from "./vision/hand-tracker.js";
 import { anatomy, interpret, calibrate } from "./vision/gesture-engine.js";
 import { gestureTable } from "./vision/config.js";
-import { StableInput } from "./stable-input.js";
+import { StableInput } from "./stable-input.js?v=workspace-20261210-r2";
 export function cameraInput({ router, notice }) {
   const $ = (id) => document.getElementById(id),
     video = $("input-video"),
