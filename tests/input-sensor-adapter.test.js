@@ -56,7 +56,10 @@ test("sensor adapter preserves held input across diagonal and brief missing read
       log.push("STOP");
       return true;
     },
-    pulse: async () => true,
+    pulse: async (_, name) => {
+      log.push(name);
+      return true;
+    },
   };
   adapter = sensorInput({ router, notice() {} });
   await node("sensor-enable").onclick();
@@ -78,6 +81,19 @@ test("sensor adapter preserves held input across diagonal and brief missing read
     t.mock.timers.tick(50);
     await flush();
   }
+  // No sensors calibration/deadman is required for the independent auxiliary buttons.
+  node("sensor-horn").onpointerdown({
+    pointerId: 2,
+    button: 0,
+    isPrimary: false,
+    preventDefault() {},
+  });
+  node("sensor-horn").onclick({ detail: 1 });
+  await flush();
+  assert.equal(log.filter((n) => n === "SONIDO").length, 1);
+  node("sensor-speed").onclick({ detail: 0 });
+  await flush();
+  assert.equal(log.filter((n) => n === "VELOCIDAD").length, 1);
   await step();
   node("sensor-calibrate").onclick();
   for (let i = 0; i < 22; i++) await step();
