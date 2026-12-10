@@ -716,7 +716,11 @@ if (motion)
     onObserved(event) {
       text(
         "last-command",
-        "WSS · " + event.comando + " · unidad " + event.id_vehiculo,
+        "WSS · " +
+          event.comando +
+          (event.comandos?.[1] ? " + " + event.comandos[1].comando : "") +
+          " · unidad " +
+          event.id_vehiculo,
       );
       if (event.comando === "SONIDO") void soundHorn();
       reflectSpeed();

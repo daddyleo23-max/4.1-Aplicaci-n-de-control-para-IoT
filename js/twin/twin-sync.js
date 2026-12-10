@@ -98,6 +98,28 @@ export class TwinSync {
       catalog.code !== event.codigo
     )
       return { accepted: false, reason: "catalogo" };
+    let turn = null;
+    if (event.comandos !== undefined) {
+      if (
+        !Array.isArray(event.comandos) ||
+        event.comandos.length !== 2 ||
+        !["ADELANTE", "ATRAS"].includes(catalog.name)
+      )
+        return { accepted: false, reason: "combinacion" };
+      const [drive, steering] = event.comandos;
+      const registered = this.catalog.get(steering?.id_comando);
+      if (
+        drive?.id_comando !== event.id_comando ||
+        drive?.comando !== event.comando ||
+        drive?.codigo !== event.codigo ||
+        !registered ||
+        registered.name !== steering.comando ||
+        registered.code !== steering.codigo ||
+        !["GIRAR_IZQUIERDA", "GIRAR_DERECHA"].includes(registered.name)
+      )
+        return { accepted: false, reason: "combinacion" };
+      turn = registered.name;
+    }
     const raw = event.timestamp;
     if (typeof raw !== "string" || !/(Z|[+-]\d{2}:?\d{2})$/i.test(raw))
       return { accepted: false, reason: "fecha" };
@@ -124,9 +146,10 @@ export class TwinSync {
       raw,
       event.id_evento ?? null,
       seq ?? null,
+      turn,
     ]);
     if (this.seen.has(key)) return { accepted: false, reason: "duplicado" };
-    const duration = event.duracion_ms ?? 500;
+    const duration = event.duracion_ms ?? 900;
     if (
       !Number.isFinite(duration) ||
       duration <= 0 ||
@@ -138,8 +161,11 @@ export class TwinSync {
     this.highWater = Math.max(stamp, this.highWater);
     if (seq !== undefined) this.sequence = seq;
     // No duration is supplied by current movimiento events: use a conservative local lease,
-    // never infer continued motion or physical authorization from missing STOP.
-    this.motion.command(catalog.name, { durationMs: duration });
+    // renew only on a fresh held-input event; loss of renewals still stops the model.
+    this.motion.command(catalog.name, {
+      durationMs: duration,
+      ...(["ADELANTE", "ATRAS"].includes(catalog.name) ? { turn } : {}),
+    });
     this.pending = { received: this.clock(), event };
     this.onCommand(event, {
       durationMs: duration,

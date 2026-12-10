@@ -20,7 +20,7 @@ export class TwinMotion {
     this.model.setSteer(0);
     for (const w of this.model.wheels) w.spin.rotation.z = 0;
   }
-  command(code, { durationMs = 700 } = {}) {
+  command(code, { durationMs = 700, turn } = {}) {
     if (!COMMANDS.includes(code)) return false;
     if (code === "DETENER") {
       this.stop("stop_local");
@@ -37,13 +37,32 @@ export class TwinMotion {
       return true;
     }
     if (code === "SONIDO") return true; // Representación de estado; no simula sonido físico.
-    this.active = { code, remaining: durationMs / 1000 };
+    if (
+      turn !== undefined &&
+      turn !== null &&
+      !["GIRAR_IZQUIERDA", "GIRAR_DERECHA"].includes(turn)
+    )
+      return false;
+    const steerTarget =
+      code === "GIRAR_IZQUIERDA"
+        ? this.spec.maxSteer
+        : code === "GIRAR_DERECHA"
+          ? -this.spec.maxSteer
+          : ["ADELANTE", "ATRAS"].includes(code) && turn !== undefined
+            ? turn === "GIRAR_IZQUIERDA"
+              ? this.spec.maxSteer
+              : turn === "GIRAR_DERECHA"
+                ? -this.spec.maxSteer
+                : 0
+            : null;
+    this.active = { code, remaining: durationMs / 1000, steerTarget };
     return true;
   }
   stop(reason = "stop_local") {
     const had = this.active;
     this.active = null;
     this.environment?.brake();
+    if (this.pose) this.pose.steer = this.model.setSteer(0);
     if (had) this.onStop(reason);
   }
   setLift(value) {
@@ -68,8 +87,16 @@ export class TwinMotion {
       code = this.active?.code;
     const p = this.pose,
       previous = { ...this.pose };
-    const bounds = this.environment?.bounds ?? 0.4;
+    const bounds = this.environment?.bounds ?? Infinity;
     let distance = 0;
+    if (
+      this.active?.steerTarget !== null &&
+      this.active?.steerTarget !== undefined
+    ) {
+      const difference = this.active.steerTarget - p.steer;
+      const step = ((this.spec.maxSteer * 2) / 0.15) * dt;
+      p.steer = this.model.setSteer(p.steer + clamp(difference, -step, step));
+    }
     if (code === "ADELANTE" || code === "ATRAS") {
       distance =
         this.spec.driveSpeed *
@@ -96,8 +123,7 @@ export class TwinMotion {
       );
       p.distance += distance;
     } else if (code === "GIRAR_IZQUIERDA" || code === "GIRAR_DERECHA") {
-      const sign = code === "GIRAR_IZQUIERDA" ? 1 : -1;
-      p.steer = this.model.setSteer(p.steer + sign * this.spec.turnRate * dt);
+      // Steering target is applied independently above, with no chassis translation.
     } else if (code === "SUBIR_HORQUILLA" || code === "BAJAR_HORQUILLA") {
       p.lift = this.model.setLift(
         p.lift +

@@ -133,3 +133,43 @@ test("velocidad alterna 1× y 2×, duplica avance y reset recupera normal", () =
   motion.reset();
   assert.equal(motion.speedFactor, 1);
 });
+
+test("cambia directamente izquierda/derecha y STOP centra sin segundo movimiento", () => {
+  motion.reset();
+  motion.command("GIRAR_IZQUIERDA");
+  tick(0.2);
+  assert.equal(motion.pose.steer, model.spec.maxSteer);
+  motion.command("GIRAR_DERECHA");
+  tick(0.2);
+  assert.equal(motion.pose.steer, -model.spec.maxSteer);
+  motion.command("DETENER");
+  assert.equal(motion.pose.steer, 0);
+});
+test("avance y reversa combinados giran, y avance sin giro vuelve a recto", () => {
+  for (const drive of ["ADELANTE", "ATRAS"]) {
+    motion.reset();
+    motion.command(drive, { turn: "GIRAR_DERECHA" });
+    tick(0.2);
+    assert.ok(Math.abs(motion.pose.x) > 0);
+    assert.ok(Math.abs(motion.pose.yaw) > 0);
+    assert.equal(motion.pose.steer, -model.spec.maxSteer);
+    motion.command(drive, { turn: null });
+    tick(0.2);
+    assert.equal(motion.pose.steer, 0);
+  }
+});
+test("renovaciones sostienen elevación hasta límite y avance más allá del antiguo tope visual", () => {
+  motion.reset();
+  for (let i = 0; i < 20; i++) {
+    motion.command("SUBIR_HORQUILLA", { durationMs: 900 });
+    tick(0.3);
+  }
+  assert.equal(motion.pose.lift, model.spec.liftMax);
+  motion.reset();
+  for (let i = 0; i < 30; i++) {
+    motion.command("ADELANTE", { durationMs: 900, turn: null });
+    tick(0.3);
+  }
+  assert.ok(motion.pose.x > 0.4);
+  motion.stop();
+});

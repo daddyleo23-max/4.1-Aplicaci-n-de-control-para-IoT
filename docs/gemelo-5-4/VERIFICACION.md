@@ -29,3 +29,11 @@
 - AWS real: `GET /health/db` respondió `conectado:true`, esquema `vehiculo_iot_43`, MySQL `8.4.9`. En el navegador del visor, las consultas de salud mostraron API/RDS «Disponible» usando `http://localhost:8080`.
 - Se contrastaron cabeceras CORS: `http://localhost:8080` está autorizado; `http://127.0.0.1:8084` no tiene cabecera de autorización. Se ajustó el puerto del preview, sin modificar AWS.
 - Falta prueba de **login y evento WSS reales** con la cuenta del usuario. La prueba sintética no se atribuye a un evento real ni a una ejecución física. La revisión a 390×844 corresponde a viewport simulado, no a un móvil físico.
+
+## Mando sostenido y giro combinado · 2026-12-09
+
+- **35/35 pruebas del gemelo**, **14/14 del mando** y **9/9 del backend combinado** aprobadas. Incluyen renovación sin concurrencia, cancelación de respuestas tardías, fallo de renovación, cambio directo de lado, STOP centrado, elevación hasta límite y validación de ambos componentes WSS.
+- Navegador con fixture sintético aislado: mantener SUBIR durante 5 segundos alcanzó **100 %**; soltar produjo DETENER sin reiniciar la elevación. Un evento combinado mostró `ADELANTE + GIRAR_IZQUIERDA`. Sin errores de consola observados. No se enviaron movimientos de prueba a AWS ni a hardware.
+- Se confirmó que el backend público todavía no anunciaba `control_compuesto` y que `MovimientoRequest` no exponía `id_comando_giro`. Se preparó `tools/actualizar_mando_5_4.py`: compila los cuatro archivos propuestos, conserva CORS, crea respaldo/SHA256, es idempotente y no ejecuta SQL. Validado contra el código anterior al soporte combinado (`87b2a09^`); pendiente aplicar en Windows y verificar el resultado real.
+- Corrección del mando publicada por PR #1 (`a422495566306fb512548190b246e1cc30799553`), con despliegue GitHub Pages confirmado exitoso. Sólo se publicaron los cinco archivos del mando y sus pruebas; el gemelo permanece en la rama 5.4.
+- No se presenta la prueba sintética como validación física. La dirección y las velocidades siguen siendo estimaciones y las modalidades CV/sensores/voz todavía requieren su arbitraje integrado posterior.

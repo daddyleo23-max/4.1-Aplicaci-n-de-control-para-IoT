@@ -83,8 +83,21 @@ La integración se prueba por etapas. Esta etapa añade **observación WSS auten
 
 `api-client.js`, `account-session.js` y `config.js` se reutilizan sin cambiar sus contratos. `websocket-client.js` conserva el cliente existente y exporta también el transporte desacoplado `VehicleEventChannel` de `ws-channel.js`. `twin-sync.js` valida y ordena eventos; `twin-connection.js` controla la sesión, la UI y el modo de escucha.
 
-Se aceptan `movimiento` y `demo_movimiento` de la unidad exacta y del catálogo activo, con timestamp zonificado válido. Se descartan tipos/códigos desconocidos, duplicados, secuencias atrasadas cuando existen, órdenes de antes del rearme, con más de 5 segundos de antigüedad o más de 2 segundos en el futuro. El reloj del dispositivo debe ser correcto. El estado inicial sólo autoriza/contextualiza, no genera movimiento. Sin duración informada, la animación tiene un **plazo visual estimado de 500 ms**, acotado por STOP, límites y máximo de 1000 ms. No implica duración física aprobada ni movimiento sostenido por ausencia de STOP.
+Se aceptan `movimiento` y `demo_movimiento` de la unidad exacta y del catálogo activo, con timestamp zonificado válido. Se descartan tipos/códigos desconocidos, duplicados, secuencias atrasadas cuando existen, órdenes de antes del rearme, con más de 5 segundos de antigüedad o más de 2 segundos en el futuro. El reloj del dispositivo debe ser correcto. El estado inicial sólo autoriza/contextualiza, no genera movimiento. Sin duración informada, la animación tiene un **plazo visual estimado de 900 ms**, acotado por STOP, límites y máximo de 1000 ms. No implica duración física aprobada ni movimiento sostenido por ausencia de STOP.
 
 La latencia mostrada mide **recepción en el navegador → siguiente render**, no micrófono/IA → ejecución física ni retardo total de red. El catálogo y las órdenes actuales no aportan sensores de posición: el rótulo permanece «pose estimada / posición física desconocida».
 
 Pendientes: comprobar con la sesión real y órdenes nuevas de la unidad 25, centralizar las cuatro modalidades con arbitraje común, envío autorizado con reserva y STOP físico, mediciones reales y prueba supervisada del vehículo. Esta etapa no se presenta como REAL operativo terminado.
+
+
+## Mando sostenido y giro combinado
+
+El CONTROL de los dos joysticks renueva la orden mientras se mantiene el dedo, mediante `HeldCommand`. Espera la respuesta anterior y deja 300 ms antes de renovar; no acumula peticiones ni renueva después de soltar, cambiar de sesión, perder foco o recibir STOP. Los botones sostenidos de elevación usan el mismo mecanismo. Son renovaciones REST reales y generan registros en el backend; no son mensajes de confirmación física. Claxon y velocidad siguen siendo acciones por pulsación, no renovadas.
+
+El observador prolonga únicamente la animación cuyo evento nuevo llega. El plazo por defecto es 900 ms; si dejan de llegar renovaciones, se detiene. La dirección izquierda/derecha tiene un objetivo directo, con transición visual breve, y STOP centra las ruedas. Los eventos combinados contienen `comandos: [avance_o_reversa, giro]`; se validan ambos contra el catálogo y se animan simultáneamente. Una orden de avance sin componente de giro centra la dirección. El movimiento observado ya no se limita artificialmente a ±40 cm; la pista DEMO conserva sus barreras.
+
+### Actualizar el backend público antiguo
+
+`tools/actualizar_mando_5_4.py` prepara cuatro archivos de la API existente para reconocer `id_comando_giro` y publicar ambos componentes. Por defecto sólo revisa; `--aplicar` exige que el puerto 8002 esté detenido, respalda archivos/SHA256 y aplica los cambios compilados. Conserva orígenes CORS, `.env`, RDS, Caddy y el resto de rutas. No ejecuta SQL. La clase y el servicio deben corresponder a la versión con sesiones y capacidades; en caso contrario aborta. La revisión de idempotencia se realizó contra la versión del repositorio anterior al control combinado.
+
+Después de reiniciar, `GET /` debe incluir `control_compuesto:true` y el esquema `MovimientoRequest` debe mostrar `id_comando_giro`. Recarga el teléfono para volver a consultar esa capacidad. Hasta actualizar el backend, el CONTROL mantiene el comportamiento de compatibilidad anterior; no se afirma que el giro combinado esté desplegado.

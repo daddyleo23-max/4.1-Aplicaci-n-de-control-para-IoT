@@ -45,8 +45,11 @@ export function initializeTwinConnection({
       if (typeof channel !== "undefined") render();
     },
     onCommand: (event, { durationMs, estimatedDuration }) => {
+      const reportedName =
+        event.comando +
+        (event.comandos?.[1] ? " + " + event.comandos[1].comando : "");
       $("sync-event").textContent =
-        event.comando + " · unidad " + event.id_vehiculo;
+        reportedName + " · unidad " + event.id_vehiculo;
       $("sync-duration").textContent =
         event.comando === "DETENER"
           ? "STOP recibido"
@@ -54,7 +57,7 @@ export function initializeTwinConnection({
       $("sync-pose").textContent =
         "Pose estimada desde órdenes · sin telemetría de posición";
       onObserved(event);
-      log(`WSS ${event.comando}; orden reportada, sin confirmación física.`);
+      log(`WSS ${reportedName}; orden reportada, sin confirmación física.`);
     },
     onLatency: (ms) => {
       $("sync-latency").textContent =
