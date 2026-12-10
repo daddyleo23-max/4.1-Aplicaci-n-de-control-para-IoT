@@ -184,3 +184,57 @@ test("cambiar sólo DEMO/AWS cancela entrada sin exigir cerrar capturas", async 
   assert.equal(invalidations[0].sourceChange, true);
   assert.equal(invalidations[1].sourceChange, false);
 });
+
+test("sensores pausan una diagonal sin perder habilitación y retoman sólo tras estabilidad", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { router: r, log } = setup();
+  await r.change({ source: "sensors" });
+  const gate = new StableInput({
+    source: "sensors",
+    router: r,
+    lossMs: 450,
+    recoverableKinds: ["conflict"],
+  });
+  gate.armNeutral({ kind: "neutral" });
+  gate.update({ kind: "command", command: "ADELANTE" }, 0);
+  gate.update({ kind: "command", command: "ADELANTE" }, 300);
+  await flush();
+  assert.equal(log.filter((x) => x === "local ADELANTE").length, 1);
+  gate.update({ kind: "conflict" }, 350);
+  gate.update({ kind: "conflict" }, 1500);
+  await flush();
+  assert.equal(gate.armed, true);
+  assert.equal(gate.active, null);
+  gate.update({ kind: "command", command: "ADELANTE" }, 1600);
+  await flush();
+  assert.equal(log.filter((x) => x === "local ADELANTE").length, 1);
+  gate.update({ kind: "command", command: "ADELANTE" }, 1900);
+  await flush();
+  assert.equal(log.filter((x) => x === "local ADELANTE").length, 2);
+  gate.cancel();
+});
+test("lectura inválida pausa de inmediato, tolera un hueco corto y desarma si persiste", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { router: r } = setup();
+  await r.change({ source: "sensors" });
+  const gate = new StableInput({
+    source: "sensors",
+    router: r,
+    lossMs: 450,
+    recoverableKinds: ["conflict"],
+  });
+  gate.armNeutral({ kind: "neutral" });
+  gate.update({ kind: "command", command: "ADELANTE" }, 0);
+  gate.update({ kind: "command", command: "ADELANTE" }, 300);
+  await flush();
+  gate.update({ kind: "invalid" }, 400);
+  assert.equal(gate.active, null);
+  assert.equal(gate.armed, true);
+  gate.update({ kind: "neutral" }, 550);
+  assert.equal(gate.armed, true);
+  gate.update({ kind: "invalid" }, 600);
+  gate.update({ kind: "invalid" }, 1100);
+  assert.equal(gate.armed, false);
+  gate.update({ kind: "neutral" }, 1200);
+  assert.equal(gate.armed, false);
+});

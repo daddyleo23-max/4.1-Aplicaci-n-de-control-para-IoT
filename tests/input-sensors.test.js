@@ -62,9 +62,9 @@ test("valores null, muestras atrasadas y futuras no habilitan", () => {
     assert.equal(r.kind, "invalid");
 });
 test("histéresis conserva dirección antes de volver a zona neutral", () => {
-  assert.equal(interpret(sample({ beta: -8 }), neutral).kind, "neutral");
+  assert.equal(interpret(sample({ beta: -9 }), neutral).kind, "neutral");
   assert.equal(
-    interpret(sample({ beta: -8 }), neutral, { previous: "ADELANTE" }).command,
+    interpret(sample({ beta: -9 }), neutral, { previous: "ADELANTE" }).command,
     "ADELANTE",
   );
 });
@@ -123,5 +123,37 @@ test("rechaza sacudida rápida, tardía, null y datos fuera de orden", () => {
   assert.equal(
     detectShake(first.state, { vertical: 7, time: 90 }).kind,
     "invalid",
+  );
+});
+
+test("inclinación con deriva lateral conserva el eje dominante; diagonal equilibrada pausa", () => {
+  assert.equal(
+    interpret(sample({ beta: -22, gamma: 13 }), neutral).command,
+    "ADELANTE",
+  );
+  assert.equal(
+    interpret(sample({ beta: 13, gamma: 22 }), neutral).command,
+    "GIRAR_DERECHA",
+  );
+  assert.equal(
+    interpret(sample({ beta: -20, gamma: 19 }), neutral).kind,
+    "conflict",
+  );
+  assert.equal(
+    interpret(sample({ beta: -11, gamma: 4 }), neutral).kind,
+    "neutral",
+  );
+});
+test("calibrar tolera temblor leve y deriva de brújula sin aceptar inclinación amplia", () => {
+  const samples = Array.from({ length: 20 }, (_, i) =>
+    sample({
+      alpha: i % 2 ? 5 : 0,
+      beta: 80 + (i % 2 ? 2 : -2),
+      gamma: i % 2 ? 1 : -1,
+    }),
+  );
+  assert.ok(calibrate(samples));
+  assert.throws(() =>
+    calibrate(samples.map((s, i) => ({ ...s, beta: 80 + i }))),
   );
 });

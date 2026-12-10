@@ -19,12 +19,14 @@ export function sensorInput({ router, notice }) {
     shake = initialShake(),
     pointer = null,
     pulsing = false,
-    previous = null;
+    previous = null,
+    shakeNeutralRequired = false;
   const angle = () => screen.orientation?.angle ?? window.orientation ?? 0;
   const gate = new StableInput({
     source: "sensors",
     router,
-    lossMs: 0,
+    lossMs: 450,
+    recoverableKinds: ["conflict"],
     onState: (s) => ($("sensor-arm-state").textContent = s),
   });
   const recent = () =>
@@ -39,9 +41,19 @@ export function sensorInput({ router, notice }) {
     },
     onMotion: (value) => {
       motion = value;
-      if (router.source !== "sensors" || !gate.armed || !recent() || pulsing)
+      if (
+        router.source !== "sensors" ||
+        !gate.armed ||
+        !recent() ||
+        pulsing ||
+        shakeNeutralRequired
+      )
         return;
       const vertical = verticalAcceleration(value.acceleration, sample);
+      if (!Number.isFinite(vertical)) {
+        shake = initialShake();
+        return; // No linear acceleration: tilt still works, but no shake is inferred.
+      }
       const found = detectShake(shake, { vertical, time: value.time });
       shake = found.state;
       if (found.kind === "pending") gate.pauseMotion();
@@ -55,8 +67,12 @@ export function sensorInput({ router, notice }) {
           if (router.source === "sensors" && !router.switching)
             notice("Pulso terminado. Suelta y vuelve a mantener habilitación.");
         });
-      } else if (["rejected", "invalid"].includes(found.kind))
-        gate.disarm("Sacudida ambigua; vuelve a habilitar.");
+      } else if (["rejected", "invalid"].includes(found.kind)) {
+        gate.pauseMotion();
+        shakeNeutralRequired = true;
+        $("sensor-arm-state").textContent =
+          "Sacudida no confirmada. Vuelve a neutral sin soltar.";
+      }
     },
     onFault: (error) => {
       gate.disarm();
@@ -68,6 +84,8 @@ export function sensorInput({ router, notice }) {
     manager.stop();
     sample = motion = filtered = reference = samples = null;
     shake = initialShake();
+    shakeNeutralRequired = false;
+    previous = null;
     pointer = null;
     pulsing = false;
     $("sensor-status").textContent = "Sensores apagados.";
@@ -129,6 +147,8 @@ export function sensorInput({ router, notice }) {
     )
       return;
     pointer = null;
+    shake = initialShake();
+    shakeNeutralRequired = false;
     gate.disarm("Habilitación liberada.");
   }
   $("sensor-hold").onpointerdown = press;
@@ -172,15 +192,21 @@ export function sensorInput({ router, notice }) {
     });
     if (!recent())
       result = { kind: "invalid", label: "Sin lecturas recientes" };
-    previous = result.command;
+    previous = result.kind === "conflict" ? previous : result.command;
+    if (shakeNeutralRequired && result.kind === "neutral") {
+      shakeNeutralRequired = false;
+      shake = initialShake();
+    }
     $("sensor-reading").textContent =
       result.label +
       (result.delta
         ? ` · β ${result.delta.beta.toFixed(1)}° · γ ${result.delta.gamma.toFixed(1)}°`
         : "");
     $("sensor-hold").disabled =
-      !reference || !recent() || angle() !== 0 || pulsing;
-    if (!pulsing && !shake.phase) gate.update(result);
+      !reference ||
+      angle() !== 0 ||
+      (pointer === null && (!recent() || pulsing));
+    if (!pulsing && !shake.phase && !shakeNeutralRequired) gate.update(result);
   }, 50);
   for (const id of [
     "sensor-sensitivity",
@@ -190,7 +216,7 @@ export function sensorInput({ router, notice }) {
     $(id).onchange = () => {
       const n = Number($("sensor-sensitivity").value);
       if (!Number.isFinite(n) || n < 7 || n > 25)
-        $("sensor-sensitivity").value = "10";
+        $("sensor-sensitivity").value = "12";
       gate.disarm("Ajuste cambiado; vuelve a neutral y habilita.");
     };
   for (const [id, name] of [
@@ -211,6 +237,7 @@ export function sensorInput({ router, notice }) {
       gate.cancel();
       pointer = null;
       shake = initialShake();
+      shakeNeutralRequired = false;
     },
     dispose: () => {
       clearInterval(timer);

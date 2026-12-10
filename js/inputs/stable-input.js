@@ -7,9 +7,18 @@ export class StableInput {
     onState = () => {},
     stableMs = 250,
     lossMs = 200,
+    recoverableKinds = [],
     now = () => performance.now(),
   }) {
-    Object.assign(this, { source, router, onState, stableMs, lossMs, now });
+    Object.assign(this, {
+      source,
+      router,
+      onState,
+      stableMs,
+      lossMs,
+      recoverableKinds,
+      now,
+    });
     this.armed = false;
     this.pending = false;
     this.active = null;
@@ -92,7 +101,13 @@ export class StableInput {
         result.kind,
       )
     ) {
-      this.candidate = null;
+      // Pause immediately; a brief ambiguous sample must not keep renewing motion.
+      this.pauseMotion();
+      if (this.recoverableKinds.includes(result.kind)) {
+        this.lossAt = null;
+        this.onState("Ejes ambiguos: movimiento en pausa; inclina en un eje.");
+        return;
+      }
       this.lossAt ??= time;
       if (time - this.lossAt >= this.lossMs)
         this.disarm("Pérdida o conflicto; envío detenido. Vuelve a habilitar.");
@@ -101,6 +116,11 @@ export class StableInput {
     this.lossAt = null;
     if (result.kind === "neutral" || result.command === "DETENER") {
       this.pauseMotion();
+      this.onState(
+        this.source === "sensors"
+          ? "Neutral · mantén habilitación."
+          : "Neutral · gestos habilitados.",
+      );
       return;
     }
     if (result.kind !== "command") return;
@@ -126,6 +146,7 @@ export class StableInput {
         this.router.switching
       )
         return;
+      this.onState("Orden estable · " + command.replaceAll("_", " "));
       if (["SONIDO", "VELOCIDAD"].includes(command))
         void this.router.send(this.source, command);
       else this.held.start(command);
