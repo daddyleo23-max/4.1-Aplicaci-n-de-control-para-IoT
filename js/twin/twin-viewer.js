@@ -6,6 +6,7 @@ import { buildForklift } from "./twin-model.js";
 import { TwinMotion } from "./twin-motion.js";
 import { TwinPlayground } from "./twin-playground.js";
 import { buildPlaygroundView } from "./twin-playground-view.js";
+import { initializeTwinConnection } from "./twin-connection.js";
 import { DIMENSIONS } from "./twin-config.js";
 const $ = (id) => document.getElementById(id);
 const viewport = $("viewport"),
@@ -34,7 +35,7 @@ const motionLabels = {
   VELOCIDAD: "Velocidad",
   DETENER: "DETENER",
 };
-let motion, playground, yard;
+let motion, playground, yard, connection;
 let audioContext;
 const sounding = new Set();
 function silenceHorn() {
@@ -260,6 +261,7 @@ function resize() {
 }
 function stop(reason = "DETENER local") {
   silenceHorn();
+  connection?.stop(reason);
   heldKeys.clear();
   heldPointers.clear();
   driving = false;
@@ -320,21 +322,22 @@ function render(now) {
         ? "Remolque enganchado · listo para arrastrar"
         : "Remolque libre · acércate de reversa",
     );
-    if (currentView !== "yard") {
-      const shift = new THREE.Vector3(
-        motion.pose.x - previous.x,
-        0,
-        motion.pose.z - previous.z,
-      );
-      controls.target.add(shift);
-      camera.position.add(shift);
-    }
+  }
+  if ((enabled || connection?.isMonitoring()) && currentView !== "yard") {
+    const shift = new THREE.Vector3(
+      motion.pose.x - previous.x,
+      0,
+      motion.pose.z - previous.z,
+    );
+    controls.target.add(shift);
+    camera.position.add(shift);
   }
   contact.position.set(motion.pose.x, 0, motion.pose.z);
   contact.rotation.y = motion.pose.yaw;
   contact.scale.copy(model.root.scale);
   controls.update();
   renderer.render(scene, camera);
+  connection?.rendered();
   reflectPose();
   reflectSpeed();
   frames++;
@@ -658,3 +661,64 @@ $("reference").onclick = () => {
 $("close-reference").onclick = () => $("reference-dialog").close();
 for (const button of document.querySelectorAll("[data-ref]"))
   button.onclick = () => showRef(button.dataset.ref);
+
+if (motion)
+  connection = initializeTwinConnection({
+    motion,
+    setMode(monitor) {
+      stop("Cambio de modo · animación detenida");
+      motion.environment = monitor
+        ? null
+        : $("yard-enabled").checked
+          ? playground
+          : null;
+      motion.reset();
+      playground.reset();
+      yard.sync();
+      yard.root.visible = !monitor && $("yard-enabled").checked;
+      for (const id of [
+        "lift",
+        "steer",
+        "scale",
+        "yard-enabled",
+        "yard-view",
+        "reset-yard",
+        "detach-trailer",
+        "horn",
+        "speed",
+      ])
+        $(id).disabled = monitor;
+      if (!monitor) {
+        $("scale").disabled = $("yard-enabled").checked;
+        $("detach-trailer").disabled = true;
+      }
+      for (const button of document.querySelectorAll("[data-command]"))
+        button.disabled = monitor;
+      $("drive-pad").hidden = monitor || !$("yard-enabled").checked;
+      model.setScale(1);
+      $("scale").value = "100";
+      text("scale-value", "1.00×");
+      text("mode-label", monitor ? "WSS · SÓLO ESCUCHA" : "DEMO LOCAL");
+      text(
+        "pose-state",
+        monitor
+          ? "Pose estimada · posición física desconocida"
+          : "Pose virtual estimada",
+      );
+      text(
+        "model-state",
+        monitor
+          ? "Escucha WSS · sin control físico"
+          : "Modelo listo · DEMO sin red",
+      );
+      setView(monitor ? "iso" : $("yard-enabled").checked ? "yard" : "iso");
+    },
+    onObserved(event) {
+      text(
+        "last-command",
+        "WSS · " + event.comando + " · unidad " + event.id_vehiculo,
+      );
+      if (event.comando === "SONIDO") void soundHorn();
+      reflectSpeed();
+    },
+  });

@@ -11,7 +11,7 @@ npm ci
 npm run preview:twin
 ```
 
-Abrir **http://127.0.0.1:8084/gemelo.html**. Para usar el visor no hace falta AWS, cuenta, API key ni carrito conectado. Los módulos Three.js ya están versionados localmente; `npm ci` sólo es necesario para ejecutar las herramientas Node y las pruebas. Como alternativa para abrir el visor: `python3 -m http.server 8084 --bind 127.0.0.1`.
+Abrir **http://localhost:8080/gemelo.html**. Para usar el visor no hace falta AWS, cuenta, API key ni carrito conectado. Los módulos Three.js ya están versionados localmente; `npm ci` sólo es necesario para ejecutar las herramientas Node y las pruebas. Como alternativa para abrir el visor: `python3 -m http.server 8080 --bind 127.0.0.1`.
 
 ## Qué revisar
 
@@ -57,3 +57,34 @@ La física utiliza **cannon-es 0.20.0 (MIT)**, distribuido localmente en `assets
 El mando incluye **Claxon**, que reproduce un toque corto sintetizado por el navegador al pulsarlo, y **Velocidad**, que alterna 1×/2× (0.06/0.12 m/s estimados). La velocidad rápida se resalta y afecta al desplazamiento, no sólo a la etiqueta. Reiniciar devuelve 1×. El sonido requiere interacción del usuario y respeta el volumen/silencio del dispositivo; STOP y pérdida de foco cortan los tonos activos.
 
 Los impactos lentos despiertan los conos en reposo; el umbral del motor se ajusta a la velocidad de juguete. La regresión espera seis segundos hasta confirmar que el cono duerme, después lo golpea a velocidad normal y rápida y verifica desplazamiento efectivo. Se añaden envolventes de colisión para los neumáticos.
+
+## Escucha de eventos WSS en el gemelo
+
+La integración se prueba por etapas. Esta etapa añade **observación WSS autenticada**, dentro del mismo repositorio CONTROL; todavía no habilita el envío físico desde el visor ni fusiona los cuatro capturadores en un único mando.
+
+1. Abre `http://localhost:8080/gemelo.html` usando `npm run preview:twin`. Ese origen ya está autorizado por el backend; `127.0.0.1:8084` sirve para inspeccionar el modelo, pero no está autorizado para consultas desde el navegador. No cambies CORS para usar este visor local.
+2. En «Conectar con AWS · sólo escucha», inicia sesión con tu cuenta de CONTROL. Las credenciales se envían al login existente; la contraseña se limpia del formulario y el token sólo vive en memoria de esa pestaña, sin almacenamiento persistente ni parámetros URL.
+3. Elige la unidad autorizada **25 de prueba**, conecta WSS y espera «Autorizado». **No reserves** desde el visor. La cuenta y la unidad se validan en AWS, no por CORS solamente.
+4. Pulsa «Activar seguimiento WSS». La pista y los mandos locales se deshabilitan para evitar mezclar simulación con eventos. El modelo usa una pose estimada desde un origen virtual; no se conoce la posición física.
+5. Desde el teléfono u otro mando ya existente, inicia la sesión de prueba y reserva esa misma unidad sin hardware. Envía un movimiento y STOP. El gemelo debe recibirlo por WSS; no se anima con clics ni respuestas REST. Las apps anteriores pueden producir los eventos sin que el observador conozca la modalidad de origen, pues el evento actual no la informa.
+6. STOP/Escape en este visor pausa **sólo la animación**. La parada física corresponde al mando que adquirió la reserva. «Volver a DEMO» recupera la pista local. Una pestaña oculta, pérdida de foco o desconexión pausa el seguimiento; para reanudar hay que activarlo manualmente. No hay reconexión automática con reproducción de órdenes.
+
+### Contratos reutilizados
+
+| Uso | Contrato existente |
+| --- | --- |
+| Sesión | `POST /auth/login`, JSON `correo`, `password`; Bearer en memoria |
+| Unidades | `GET /mis-vehiculos`, propiedad `vehiculos` |
+| Catálogo | `GET /vehiculos/{id}/comandos`, propiedad `comandos`; ID/nombre/código/activo |
+| Salud | `GET /`, `GET /health/db` |
+| Contexto de reconexión | `GET /vehiculos/{id}/estado`; nunca anima |
+| Canal de observación | `wss://34.194.45.28/ws/vehiculos/{id}`; primer mensaje `{tipo:"autenticar",token}` |
+| Cierre de sesión | `POST /auth/logout` |
+
+`api-client.js`, `account-session.js` y `config.js` se reutilizan sin cambiar sus contratos. `websocket-client.js` conserva el cliente existente y exporta también el transporte desacoplado `VehicleEventChannel` de `ws-channel.js`. `twin-sync.js` valida y ordena eventos; `twin-connection.js` controla la sesión, la UI y el modo de escucha.
+
+Se aceptan `movimiento` y `demo_movimiento` de la unidad exacta y del catálogo activo, con timestamp zonificado válido. Se descartan tipos/códigos desconocidos, duplicados, secuencias atrasadas cuando existen, órdenes de antes del rearme, con más de 5 segundos de antigüedad o más de 2 segundos en el futuro. El reloj del dispositivo debe ser correcto. El estado inicial sólo autoriza/contextualiza, no genera movimiento. Sin duración informada, la animación tiene un **plazo visual estimado de 500 ms**, acotado por STOP, límites y máximo de 1000 ms. No implica duración física aprobada ni movimiento sostenido por ausencia de STOP.
+
+La latencia mostrada mide **recepción en el navegador → siguiente render**, no micrófono/IA → ejecución física ni retardo total de red. El catálogo y las órdenes actuales no aportan sensores de posición: el rótulo permanece «pose estimada / posición física desconocida».
+
+Pendientes: comprobar con la sesión real y órdenes nuevas de la unidad 25, centralizar las cuatro modalidades con arbitraje común, envío autorizado con reserva y STOP físico, mediciones reales y prueba supervisada del vehículo. Esta etapa no se presenta como REAL operativo terminado.

@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test:twin": "node --test tests/twin-*.test.js",
-    "preview:twin": "python3 -m http.server 8084 --bind 127.0.0.1",
+    "preview:twin": "python3 -m http.server 8080 --bind 127.0.0.1",
     "build:twin": "node tools/export-twin.mjs",
     "vendor:three": "node tools/vendor-three.mjs",
     "vendor:physics": "node tools/vendor-physics.mjs"

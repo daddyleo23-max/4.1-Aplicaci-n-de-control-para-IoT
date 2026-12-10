@@ -872,3 +872,62 @@ label {
   background: #efbe35;
   color: #1c251e;
 }
+.connection-panel input[type="email"],
+.connection-panel input[type="password"],
+.connection-panel select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #576553;
+  border-radius: 8px;
+  background: #19221c;
+  color: #edf1e7;
+  padding: 9px 10px;
+  font: inherit;
+  font-size: 14px;
+}
+.connection-panel .camera-grid {
+  margin-top: 10px;
+}
+.connection-panel button {
+  font-size: 12px;
+}
+.connection-panel button[aria-pressed="true"] {
+  background: #e9bc3e;
+  color: #19221c;
+}
+.sync-status {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 9px;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 18px 0;
+}
+.sync-status dt {
+  color: #9ead9d;
+}
+.sync-status dd {
+  margin: 0;
+  color: #e3e9db;
+  overflow-wrap: anywhere;
+}
+.sync-log {
+  max-height: 200px;
+  overflow: auto;
+  padding-left: 20px;
+  color: #bfcbb9;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.sync-log li {
+  margin: 7px 0;
+}
+@media (max-width: 740px) {
+  .connection-panel {
+    grid-column: 1/-1;
+    min-width: 0;
+  }
+  .connection-panel .sync-status {
+    grid-template-columns: 100px minmax(0, 1fr);
+  }
+}

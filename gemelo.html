@@ -28,7 +28,9 @@
         <a href="./index.html">Volver a CONTROL</a
         ><span class="active-section">GEMELO DIGITAL</span>
       </nav>
-      <span class="header-badge"><i></i> DEMO LOCAL</span>
+      <span class="header-badge"
+        ><i></i> <span id="mode-label">DEMO LOCAL</span></span
+      >
     </header>
     <main class="twin-layout">
       <aside class="inspector">
@@ -40,6 +42,87 @@
             vistas.
           </p>
         </div>
+        <details class="inspector-section connection-panel" open>
+          <summary>Conectar con AWS · sólo escucha</summary>
+          <p class="hint">
+            Inicia sesión con tu cuenta de CONTROL. El visor recibe eventos; no
+            reserva el vehículo ni envía movimientos.
+          </p>
+          <form id="sync-login">
+            <label for="sync-email">Correo</label
+            ><input
+              id="sync-email"
+              type="email"
+              autocomplete="username"
+              required
+            />
+            <label for="sync-password">Contraseña</label
+            ><input
+              id="sync-password"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+            <button id="sync-login-button" class="wide-button" type="submit">
+              Iniciar sesión
+            </button>
+          </form>
+          <div id="sync-session" hidden>
+            <p id="sync-identity" class="hint"></p>
+            <label for="sync-unit">Unidad autorizada</label
+            ><select id="sync-unit"></select>
+            <button id="sync-connect" class="wide-button">Conectar WSS</button>
+            <button
+              id="sync-arm"
+              class="wide-button"
+              aria-pressed="false"
+              disabled
+            >
+              Activar seguimiento WSS
+            </button>
+            <div class="camera-grid">
+              <button id="sync-disconnect" disabled>Desconectar</button
+              ><button id="sync-logout">Cerrar sesión</button>
+            </div>
+          </div>
+          <p id="sync-message" class="hint" role="status">
+            DEMO local predeterminado. AWS sin verificar.
+          </p>
+          <div class="camera-grid">
+            <button id="sync-check">Comprobar AWS</button
+            ><button id="sync-demo" disabled>Volver a DEMO</button>
+          </div>
+          <dl class="sync-status">
+            <dt>Modo</dt>
+            <dd id="sync-mode">DEMO local</dd>
+            <dt>API AWS</dt>
+            <dd id="sync-api">Sin verificar</dd>
+            <dt>Amazon RDS</dt>
+            <dd id="sync-rds">Sin verificar</dd>
+            <dt>WebSocket</dt>
+            <dd id="sync-wss">Desconectado</dd>
+            <dt>Último evento</dt>
+            <dd id="sync-event">Sin eventos recibidos</dd>
+            <dt>Plazo visual</dt>
+            <dd id="sync-duration">Sin movimiento</dd>
+            <dt>Latencia local</dt>
+            <dd id="sync-latency">Sin medición</dd>
+            <dt>Contexto</dt>
+            <dd id="sync-snapshot">Sin estado consultado</dd>
+          </dl>
+          <p id="sync-pose" class="hint">
+            Pose virtual; no hay telemetría de posición.
+          </p>
+          <p class="hint">
+            STOP aquí sólo detiene la animación. La parada física se realiza
+            desde el mando que tiene la reserva. Al reconectar o volver a la
+            pestaña debes activar el seguimiento otra vez.
+          </p>
+          <details>
+            <summary>Bitácora de conexión</summary>
+            <ol id="sync-log" class="sync-log"></ol>
+          </details>
+        </details>
         <div class="inspector-section playground-panel">
           <div class="section-title">
             <h2>Pista de práctica</h2>
