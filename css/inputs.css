@@ -67,7 +67,7 @@
   flex-shrink: 0;
 }
 .input-console
-  button:not(.physical-key):not(.expand-control):not(.stop-button) {
+  button:where(:not(.physical-key):not(.expand-control):not(.stop-button)) {
   min-height: 44px;
   border-radius: 9px;
   border: 1px solid #66714e;
@@ -564,8 +564,4 @@ body:not(.control-expanded) .input-controls .remote-safety {
   .control-automation .demo-panel {
     display: flex !important;
   }
-}
-.input-controls .physical-key {
-  min-width: 44px;
-  min-height: 44px;
 }
