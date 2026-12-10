@@ -1,6 +1,8 @@
-# Revisión del modelo 3D · práctica 5.4
+# Gemelo digital del montacargas · práctica 5.4
 
-Esta fase desarrolla el modelo propio **dentro del repositorio CONTROL**, en la rama `practica-5-4-gemelo-digital`. La copia funcional de `main` se conserva. El acceso «Gemelo 3D · Vista previa» de CONTROL abre `gemelo.html`; no altera los comandos existentes.
+El modelo propio está integrado en CONTROL y publicado en la rama `main`. El acceso «Gemelo 3D» abre `gemelo.html`, que permite revisar el modelo en DEMO u observar eventos AWS desde otra pantalla. [Enlaces y conclusiones para entregar](ENTREGA.md).
+
+El usuario confirmó el funcionamiento de las cuatro modalidades en teléfono y computadora, con respuesta del vehículo físico y del gemelo. Las dimensiones, velocidades y pose siguen siendo aproximadas; no se ha medido el error de sincronización física.
 
 ## CONTROL integrado · cuatro modalidades
 
@@ -18,17 +20,17 @@ La DEMO local y las secuencias DEMO guardadas del servidor son funciones distint
 
 ### Verificación de la integración
 
-`npm run test:inputs` (51 pruebas), `npm run test:twin` (35) y `npm run test:control` (14). Se revisó la interfaz a 390×844 y escritorio, y el flujo con transportes sintéticos: DEMO sin escrituras, reserva única, voz confirmada, STOP al cambiar, neutral conservado, desconexión sin rearme y descarte de IA tardía. No se usaron credenciales reales ni se enviaron movimientos físicos en estas pruebas. Falta verificar permisos y captura real desde el teléfono del usuario dentro de esta interfaz final.
+`npm run test:inputs` (51 pruebas), `npm run test:twin` (35) y `npm run test:control` (14). Se revisó la interfaz a 390×844 y escritorio, y el flujo con transportes sintéticos: DEMO sin escrituras, reserva única, voz confirmada, STOP al cambiar, neutral conservado, desconexión sin rearme y descarte de IA tardía. No se usaron credenciales reales ni se enviaron movimientos físicos en estas pruebas. Posteriormente, el usuario confirmó permisos, captura y funcionamiento real en teléfono y computadora; véase el registro de verificación.
 
 ## Ajuste de escritorio y sensores · 10 de diciembre de 2026
 
-CONTROL presenta el mando o capturador junto al gemelo en pantallas de más de 1100 px, y los apila por debajo de ese ancho. La reserva queda sobre ambos; instrucciones y secuencias guardadas son desplegables. El STOP flotante es compacto y se reserva espacio al final de la página. La interfaz de captura no modifica las credenciales, la reserva ni las rutas de movimientos.
+El diseño de escritorio conserva una barra lateral consistente con MONITOREO y aprovecha el espacio restante para el mando o capturador junto al gemelo. La distribución se adapta al teléfono mediante flujo vertical. STOP permanece accesible; instrucciones y secuencias guardadas son desplegables. La interfaz de captura no modifica las credenciales, la reserva ni las rutas de movimientos.
 
 Los sensores entran por defecto a 12° y salen a 8.4° (70% del umbral elegido). Una componente lateral menor no invalida el eje dominante (relación 1.35); una diagonal ambigua pausa inmediatamente las renovaciones, conserva la habilitación y exige 250 ms estables antes de otra orden. Un hueco de lecturas también pausa; si dura 450 ms desde que se detecta, desarma. Una lectura se considera atrasada a los 600 ms. Soltar, cambiar orientación de pantalla, perder foco o WSS conserva las paradas previas. La calibración admite hasta 5° de oscilación por eje de inclinación, sin aceptar una calibración en movimiento amplio. Una sacudida no confirmada exige volver a neutral, sin recalibrar. Estos valores requieren confirmación con el teléfono real.
 
 Para manejar desde el teléfono y observar desde la computadora:
 
-1. En el teléfono: CONTROL, sesión, unidad 25, reserva y envío AWS con la modalidad elegida.
+1. En el teléfono: CONTROL, sesión, unidad 1 para el vehículo físico o 25 para pruebas sin hardware, reserva y envío AWS con la modalidad elegida.
 2. En la computadora: abre `gemelo.html` desde **Ver movimientos desde otra pantalla**, inicia sesión y elige la misma unidad.
 3. Pulsa **Conectar WSS**, espera autorización y pulsa **Activar seguimiento WSS**. No reserves en la computadora: sólo observa.
 4. Mantén visible el visor. Después de ocultar la pestaña o desconectar, activa de nuevo el seguimiento. La pista DEMO desaparece durante la observación AWS; una pose estimada no confirma posición física.

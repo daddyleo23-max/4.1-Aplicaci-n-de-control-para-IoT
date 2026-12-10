@@ -73,6 +73,15 @@ físico. Las capturas locales no sustituyen teléfono real, HTTPS/WSS público n
 las pruebas de tres plataformas con compañeros. Los fixtures de prueba deben
 identificarse antes de elegir datos para la entrega final.
 
-## Práctica 5.4 · modelo del montacargas con gancho
+## Práctica 5.4 · gemelo digital integrado
 
-En la rama `practica-5-4-gemelo-digital`, abrir `gemelo.html` para revisar el modelo propio articulado en DEMO local. [Guía de revisión y ejecución](docs/gemelo-5-4/README.md) · [referencias y medidas pendientes](docs/gemelo-5-4/MODELO-Y-MEDIDAS.md). CONTROL integra joysticks, cámara, sensores y voz con una sola sesión, reserva y fuente activa. Inicia en DEMO; AWS requiere habilitación explícita. Consulta la guía para probar la unidad 25.
+Modelo propio articulado de un montacargas con gancho, construido en Three.js a partir de seis fotografías del vehículo. CONTROL integra joystick, gestos por cámara, sensores del teléfono y voz con IA, con una sola fuente activa y seguimiento mediante WSS.
+
+- [Abrir CONTROL](https://daddyleo23-max.github.io/4.1-Aplicaci-n-de-control-para-IoT/#cuenta)
+- [Abrir visor 3D](https://daddyleo23-max.github.io/4.1-Aplicaci-n-de-control-para-IoT/gemelo.html)
+- [Guía de uso y seguimiento entre pantallas](docs/gemelo-5-4/README.md)
+- [Entrega: enlaces y conclusiones](docs/gemelo-5-4/ENTREGA.md)
+- [Modelo, medidas y calibración](docs/gemelo-5-4/MODELO-Y-MEDIDAS.md)
+- [Registro de verificación](docs/gemelo-5-4/VERIFICACION.md)
+
+El operador confirmó pruebas satisfactorias de las cuatro modalidades con el vehículo físico MONT-001 (unidad 1) y el gemelo. La unidad 25 se conserva para pruebas sin hardware. DEMO simula localmente; el envío AWS exige sesión, autorización y control exclusivo. La pose es estimada a partir de comandos: las dimensiones y velocidades siguen siendo provisionales, sin medición de error físico. Las notas anteriores de 4.3 corresponden a esa etapa y no sustituyen este registro de 5.4.
