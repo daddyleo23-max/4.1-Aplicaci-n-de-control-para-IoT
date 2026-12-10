@@ -1,4 +1,4 @@
-import { config } from "./config.js?v=calibration-r21";
+import { config } from "./config.js?v=workspace-20261210-r2";
 export const circular = (x) => ((((x + 180) % 360) + 360) % 360) - 180;
 export const validOrientation = (s) =>
   Boolean(

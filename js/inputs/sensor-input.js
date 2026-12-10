@@ -5,9 +5,9 @@ import {
   calibrate,
   interpret,
   verticalAcceleration,
-} from "./sensors/orientation-engine.js";
+} from "./sensors/orientation-engine.js?v=workspace-20261210-r2";
 import { initialShake, detectShake } from "./sensors/shake-engine.js";
-import { StableInput } from "./stable-input.js";
+import { StableInput } from "./stable-input.js?v=workspace-20261210-r2";
 export function sensorInput({ router, notice }) {
   const $ = (id) => document.getElementById(id);
   let sample = null,
