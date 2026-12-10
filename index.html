@@ -20,7 +20,10 @@
       rel="stylesheet"
     />
     <link href="./css/styles.css" rel="stylesheet" />
-    <link href="./css/inputs.css?v=workspace-20261210-r2" rel="stylesheet" />
+    <link
+      href="./css/inputs.css?v=desktop-console-20261210-r3"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <div class="app-shell">
@@ -130,63 +133,67 @@
             class="input-console"
             id="input-console"
           >
-            <div class="input-console-heading">
-              <div>
-                <p class="eyebrow">UNA FUENTE ACTIVA</p>
-                <h2 id="input-title">Elige cómo conducir</h2>
+            <div class="input-configuration">
+              <div class="input-console-heading">
+                <div>
+                  <p class="eyebrow">UNA FUENTE ACTIVA</p>
+                  <h2 id="input-title">Elige cómo conducir</h2>
+                </div>
+                <span id="input-mode-label">DEMO · Joysticks</span>
               </div>
-              <span id="input-mode-label">DEMO · Joysticks</span>
-            </div>
-            <div class="input-toolbar">
-              <label for="input-source"
-                >Modalidad<select id="input-source">
-                  <option value="joystick">Joysticks</option>
-                  <option value="camera">Gestos por cámara</option>
-                  <option value="sensors">Sensores del teléfono</option>
-                  <option value="voice">Voz con IA</option>
-                </select></label
-              >
-              <label class="input-check"
-                ><input id="input-remote" type="checkbox" /> Enviar a AWS</label
-              >
-              <button class="input-stop" id="input-emergency" type="button">
-                ■ DETENER
-              </button>
-            </div>
-            <p id="input-notice" role="status">
-              DEMO local: los controles animan el gemelo sin enviar movimientos
-              a AWS.
-            </p>
-            <label class="input-check" hidden="" id="input-test-label"
-              ><input id="input-test-unit" type="checkbox" /> Confirmo que la
-              unidad 25 de prueba no tiene hardware conectado.</label
-            >
-            <details class="input-setup-help">
-              <summary>Cómo conectar y cambiar de modalidad</summary>
-              <p class="input-help">
-                Para AWS usa Mi cuenta, selecciona una unidad y adquiere su
-                control exclusivo. Cambiar de modalidad cancela la entrada
-                anterior y solicita STOP. El modo nuevo comienza en DEMO.
-              </p>
-            </details>
-            <section
-              aria-label="Reserva exclusiva de control"
-              class="auth-panel"
-              hidden=""
-              id="buyer-control"
-            >
-              <strong>Control exclusivo</strong>
-              <p aria-live="polite" role="status">
-                Adquiere el control para enviar movimientos o demos.
-              </p>
-              <div class="account-actions">
-                <button data-acquire="" type="button">Adquirir control</button>
-                <button data-release="" disabled="" type="button">
-                  Liberar control
+              <div class="input-toolbar">
+                <label for="input-source"
+                  >Modalidad<select id="input-source">
+                    <option value="joystick">Joysticks</option>
+                    <option value="camera">Gestos por cámara</option>
+                    <option value="sensors">Sensores del teléfono</option>
+                    <option value="voice">Voz con IA</option>
+                  </select></label
+                >
+                <label class="input-check"
+                  ><input id="input-remote" type="checkbox" /> Enviar a
+                  AWS</label
+                >
+                <button class="input-stop" id="input-emergency" type="button">
+                  ■ DETENER
                 </button>
               </div>
-            </section>
-
+              <p id="input-notice" role="status">
+                DEMO local: los controles animan el gemelo sin enviar
+                movimientos a AWS.
+              </p>
+              <label class="input-check" hidden="" id="input-test-label"
+                ><input id="input-test-unit" type="checkbox" /> Confirmo que la
+                unidad 25 de prueba no tiene hardware conectado.</label
+              >
+              <details class="input-setup-help">
+                <summary>Cómo conectar y cambiar de modalidad</summary>
+                <p class="input-help">
+                  Para AWS usa Mi cuenta, selecciona una unidad y adquiere su
+                  control exclusivo. Cambiar de modalidad cancela la entrada
+                  anterior y solicita STOP. El modo nuevo comienza en DEMO.
+                </p>
+              </details>
+              <section
+                aria-label="Reserva exclusiva de control"
+                class="auth-panel"
+                hidden=""
+                id="buyer-control"
+              >
+                <strong>Control exclusivo</strong>
+                <p aria-live="polite" role="status">
+                  Adquiere el control para enviar movimientos o demos.
+                </p>
+                <div class="account-actions">
+                  <button data-acquire="" type="button">
+                    Adquirir control
+                  </button>
+                  <button data-release="" disabled="" type="button">
+                    Liberar control
+                  </button>
+                </div>
+              </section>
+            </div>
             <div class="input-workspace">
               <div class="input-controls">
                 <section
@@ -643,79 +650,98 @@
                   hidden=""
                   id="input-voice"
                 >
-                  <div class="input-actions">
-                    <button id="voice-record">Grabar instrucción</button
-                    ><button disabled="" id="voice-finish">Finalizar</button
-                    ><button id="voice-cancel-audio">Cancelar audio</button>
+                  <div class="voice-capture">
+                    <div class="input-actions">
+                      <button id="voice-record">Grabar instrucción</button
+                      ><button disabled="" id="voice-finish">Finalizar</button
+                      ><button id="voice-cancel-audio">Cancelar audio</button>
+                    </div>
+                    <p id="voice-state">Micrófono apagado.</p>
+                    <audio controls="" hidden="" id="voice-playback"></audio>
+                    <details class="voice-alternative">
+                      <summary>Escribir en lugar de grabar</summary>
+                      <label for="voice-text"
+                        >Texto de prueba (alternativa al audio)<textarea
+                          id="voice-text"
+                          maxlength="300"
+                          placeholder="Por ejemplo: levanta la horquilla"
+                          rows="2"
+                        ></textarea>
+                      </label>
+                    </details>
+                    <details class="voice-advanced">
+                      <summary>Proveedor y diagnóstico</summary>
+                      <label for="voice-provider"
+                        >Proveedor<select id="voice-provider">
+                          <option value="gemini">Gemini · audio directo</option>
+                          <option value="groq">Groq</option>
+                        </select></label
+                      ><button id="voice-health">Consultar servicio IA</button>
+                      <p id="voice-service">Sin verificar</p>
+                    </details>
+                    <label class="input-check"
+                      ><input id="voice-consent" type="checkbox" /> Autorizo
+                      enviar esta grabación o texto al proveedor seleccionado.
+                      No incluyas datos sensibles.</label
+                    >
+                    <div class="input-actions">
+                      <button id="voice-interpret">Interpretar con IA</button>
+                    </div>
+                    <details class="voice-advanced">
+                      <summary>Cómo funciona la confirmación</summary>
+                      <p class="input-help">
+                        La IA sólo propone. Revisa transcripción, orden y
+                        duración; cada acción requiere confirmación. En DEMO se
+                        anima localmente; AWS necesita la reserva compartida de
+                        CONTROL.
+                      </p>
+                    </details>
                   </div>
-                  <p id="voice-state">Micrófono apagado.</p>
-                  <audio controls="" hidden="" id="voice-playback"></audio>
-                  <label for="voice-text"
-                    >Texto de prueba (alternativa al audio)<textarea
-                      id="voice-text"
-                      maxlength="300"
-                      placeholder="Por ejemplo: levanta la horquilla"
-                      rows="2"
-                    ></textarea>
-                  </label>
-                  <label for="voice-provider"
-                    >Proveedor<select id="voice-provider">
-                      <option value="gemini">Gemini · audio directo</option>
-                      <option value="groq">Groq</option>
-                    </select></label
-                  >
-                  <label class="input-check"
-                    ><input id="voice-consent" type="checkbox" /> Autorizo
-                    enviar esta grabación o texto al proveedor seleccionado. No
-                    incluyas datos sensibles.</label
-                  >
-                  <div class="input-actions">
-                    <button id="voice-interpret">Interpretar con IA</button
-                    ><button id="voice-health">Consultar servicio IA</button>
+                  <div class="voice-review">
+                    <pre id="voice-proposal">Sin propuesta vigente.</pre>
+                    <p id="voice-expiry"></p>
+                    <div class="input-actions">
+                      <button disabled="" id="voice-confirm">
+                        Confirmar una vez</button
+                      ><button id="voice-discard">Descartar propuesta</button>
+                    </div>
                   </div>
-                  <p id="voice-service">Sin verificar</p>
-                  <pre id="voice-proposal">Sin propuesta vigente.</pre>
-                  <p id="voice-expiry"></p>
-                  <div class="input-actions">
-                    <button disabled="" id="voice-confirm">
-                      Confirmar una vez</button
-                    ><button id="voice-discard">Descartar propuesta</button>
-                  </div>
-                  <p class="input-help">
-                    La IA sólo propone. Revisa transcripción, orden y duración;
-                    cada acción requiere confirmación. En DEMO se anima
-                    localmente; AWS necesita la reserva compartida de CONTROL.
-                  </p>
                 </section>
               </div>
               <details class="input-twin" open="">
                 <summary>Gemelo digital · pose estimada</summary>
-                <iframe
-                  id="control-twin"
-                  loading="eager"
-                  src="./gemelo.html?embedded=control"
-                  title="Gemelo digital del montacargas"
-                ></iframe>
-                <p class="input-help">
-                  En AWS sólo anima eventos WSS válidos. Solicitud, aceptación
-                  HTTP y ejecución física son etapas distintas; no hay sensores
-                  de posición.
-                </p>
-                <a
-                  class="observer-link"
-                  href="./gemelo.html"
-                  rel="noopener"
-                  target="_blank"
-                  >Ver movimientos desde otra pantalla ↗</a
-                >
-                <p class="input-help">
-                  En la computadora abre este visor, inicia sesión, elige la
-                  misma unidad y activa seguimiento WSS. Sólo el teléfono
-                  reserva y envía.
-                </p>
+
+                <div class="input-twin-body">
+                  <iframe
+                    id="control-twin"
+                    loading="eager"
+                    src="./gemelo.html?embedded=control"
+                    title="Gemelo digital del montacargas"
+                  ></iframe>
+                  <details class="twin-help">
+                    <summary>Observar desde otra pantalla y alcance</summary>
+                    <p class="input-help">
+                      En AWS sólo anima eventos WSS válidos. Solicitud,
+                      aceptación HTTP y ejecución física son etapas distintas;
+                      no hay sensores de posición.
+                    </p>
+                    <a
+                      class="observer-link"
+                      href="./gemelo.html"
+                      rel="noopener"
+                      target="_blank"
+                      >Ver movimientos desde otra pantalla ↗</a
+                    >
+                    <p class="input-help">
+                      En la computadora abre este visor, inicia sesión, elige la
+                      misma unidad y activa seguimiento WSS. Sólo el teléfono
+                      reserva y envía.
+                    </p>
+                  </details>
+                </div>
               </details>
             </div>
-            <details>
+            <details class="input-history">
               <summary>Bitácora de modalidades</summary>
               <ol class="input-log" id="input-log"></ol>
             </details>
@@ -778,16 +804,6 @@
               </section>
             </details>
           </div>
-          <section aria-label="Último evento recibido" class="activity-line">
-            <span aria-hidden="true" class="activity-icon">⌁</span>
-            <div>
-              <span class="activity-label"
-                >ÚLTIMA ACTUALIZACIÓN EN TIEMPO REAL</span
-              >
-              <p id="last-event">Esperando el estado inicial del vehículo…</p>
-            </div>
-            <time id="last-event-time"></time>
-          </section>
         </section>
         <section
           aria-labelledby="tab-monitor"
@@ -975,6 +991,19 @@
             ></nav>
             <div id="account-workspace"></div>
           </div>
+        </section>
+        <section
+          aria-label="Último evento recibido"
+          class="activity-line control-activity"
+        >
+          <span aria-hidden="true" class="activity-icon">⌁</span>
+          <div>
+            <span class="activity-label"
+              >ÚLTIMA ACTUALIZACIÓN EN TIEMPO REAL</span
+            >
+            <p id="last-event">Esperando el estado inicial del vehículo…</p>
+          </div>
+          <time id="last-event-time"></time>
         </section>
       </main>
       <footer class="footer">

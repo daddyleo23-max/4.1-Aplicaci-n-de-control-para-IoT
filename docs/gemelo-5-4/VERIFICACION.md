@@ -53,3 +53,10 @@
 - 56/56 pruebas de entradas, 35/35 de gemelo y 14/14 de mando. El adaptador sensorial completo se ejercitó con lecturas simuladas: calibración, avance con deriva, diagonal prolongada sin perder habilitación, recuperación estable, lectura aislada ausente sin deshabilitar el botón y pérdida persistente que exige rearme.
 - Se añadió enlace e instrucciones para observación desde otra pantalla. La computadora no debe adquirir la reserva que usa el teléfono.
 - El servicio AWS agotó el tiempo de espera durante la revisión; no se enviaron movimientos reales. La nueva sensación de uso requiere confirmación en el Samsung del usuario.
+
+## Consistencia de escritorio · 10 de diciembre de 2026
+
+- CONTROL reutiliza la distribución lateral de MONITOREO (título, estados, navegación y último evento), con el área operativa completa a la derecha y sin margen máximo de 1600 px.
+- Cabecera compacta con modalidad, AWS y STOP; la altura disponible se reparte entre mando/captura y gemelo. Texto alternativo de voz, diagnóstico, ayudas, bitácora y secuencias se despliegan sólo cuando se necesitan.
+- Se midió en navegador el scroll de documento, panel de entrada e iframe a 1920×960 y 1366×768 para las cuatro modalidades. Los controles de operación permanecen accesibles; los grupos extendidos y ventanas de poca altura conservan desplazamiento localizado.
+- No cambia el arbitraje, sensores ni transportes. 56 pruebas de entradas y 14 de mando conservadas.
