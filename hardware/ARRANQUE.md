@@ -65,3 +65,7 @@ El lanzador preselecciona comprador.prueba@example.com y busca su contraseña en
     bash hardware/iniciar_puente.sh --guardar-credenciales
 
 Introduce la contraseña de aplicación. Sólo se guarda después de validar login y propiedad de la unidad1. Queda simulando: terminar con Ctrl+C. Para mover físicamente, ejecutar después el comando habitual con --activar y pulsar EN cuando lo solicite. Si el llavero está bloqueado puede pedir desbloquearlo; si no hay credencial, el puente pide la contraseña. Cambiar propietario requiere --correo nuevo@correo y registrar su propia credencial; las credenciales se separan por API, correo y unidad. No se guarda el token entre ejecuciones ni contraseñas en el repositorio. Para actualizar contraseña repetir --guardar-credenciales. Para quitarla, usar la aplicación Contraseñas y claves de Linux y buscar IoT43 puente USB. El administrador inicia sesión en la web; no se usa como propietario del puente.
+
+## Modalidades integradas en el vehículo físico
+
+Después del joystick validado por el operador, seguir [MODALIDADES_FISICAS.md](MODALIDADES_FISICAS.md) para cámara, sensores y voz. No requiere otro firmware; voz requiere una actualización del auxiliar de interpretación en Windows.
