@@ -1,4 +1,4 @@
-# Modelo propio · montacargas con gancho · fase 1
+# Modelo propio · montacargas con gancho
 
 ## Alcance y procedencia
 
@@ -59,7 +59,7 @@ forklift_root (pose virtual global; +X frente, +Y arriba, +Z izquierda)
             └── *_spin
 ```
 
-La dirección de las dos ruedas traseras usa ángulos paralelos simplificados, sin afirmar una geometría Ackermann medida. La simulación de traslación aplica un modelo de bicicleta con dirección trasera; girar estando detenido sólo orienta ruedas. Un pulso de avance posterior con dirección aplicada dibuja una curva. La cinemática física, autocentrado y velocidades deben contrastarse con el juguete en una fase posterior. No existe inclinación de mástil ni motor de giro del gancho confirmado; no se asignan comandos a esas funciones.
+La dirección de las dos ruedas traseras usa ángulos paralelos simplificados, sin afirmar una geometría Ackermann medida. La simulación de traslación aplica un modelo de bicicleta con dirección trasera; girar estando detenido sólo orienta ruedas. Un pulso de avance posterior con dirección aplicada dibuja una curva. El usuario confirmó el funcionamiento físico y virtual de los cuatro modos de entrada. Esta comprobación funcional no mide velocidades, ángulos ni error de trayectoria; su calibración cuantitativa sigue pendiente. No existe inclinación de mástil ni motor de giro del gancho confirmado; no se asignan comandos a esas funciones.
 
 ## Representación y rendimiento
 
@@ -73,4 +73,24 @@ La dirección de las dos ruedas traseras usa ángulos paralelos simplificados, s
 
 Pruebas automáticas de jerarquía, arrastre de la carga al elevar, límites, datos no finitos, dirección trasera, signos de rodadura, vencimiento de pulsos, STOP y restablecimiento. En el visor se pueden revisar seis vistas, zoom, órbita, carga visible/oculta, elevación y dirección. Restablecer vista cambia sólo cámara; restablecer pose cambia sólo simulación.
 
-**REAL está bloqueado.** Este visor no importa clientes de red, no abre WSS y no emite escrituras REST. No se tocó AWS, RDS, firmware ni las aplicaciones 5.1, 5.2 o 5.3. Antes de la fase 2 faltan revisión del parecido y articulaciones, dimensiones reales y calibración. Después se integrarán las cuatro fuentes exclusivas y la sincronización WSS, conservando confirmación de IA y STOP. No presentar la práctica 5.4 completa como terminada con este primer modelo.
+El CONTROL integrado permite envío a AWS tras autenticación, selección de unidad, adquisición de control exclusivo y habilitación explícita de la fuente. MONT-001 (unidad 1) corresponde al vehículo físico; la unidad 25 se conserva para pruebas sin hardware. El usuario confirmó funcionamiento físico y del gemelo con joystick, cámara, sensores e IA. El visor de seguimiento estima la pose a partir de eventos WSS; no dispone de medición de posición física. DEMO conserva la simulación local.
+
+## Referencia dimensional provisional comunicada el 10 de diciembre de 2026
+
+El usuario encontró una imagen de **otro modelo**, sin enlace ni identificación del fabricante. Estos valores son una referencia externa comunicada por el usuario, no medidas del juguete fotografiado:
+
+| Magnitud descrita | Pulgadas | Conversión exacta a centímetros |
+| --- | --- | --- |
+| Largo | 4.7 | 11.938 |
+| Ancho | 1.6 | 4.064 |
+| Alto | 2.4 | 6.096 |
+
+Conversión: 1 in = 2.54 cm. La escala 1:64 fue indicada por el usuario y sigue sin verificar. No se ha cambiado la geometría con estas dimensiones: se desconoce si el largo incluye el gancho y si la altura corresponde al mástil o a la cabina. La columna real medida permanece pendiente, al igual que el error relativo y `MODEL_SPEC.measured`.
+
+## Velocidades y calibración pendiente
+
+La configuración actual usa 0.06 m/s (6 cm/s virtuales) y el comando VELOCIDAD alterna un factor 1/2: el modo rápido representa 0.12 m/s (12 cm/s). Son valores de simulación, no mediciones físicas. El usuario confirma dos regímenes de velocidad en el juguete, sin tiempos ni distancias registrados.
+
+Como referencia de vehículo industrial, la [ficha oficial Toyota 8FBE, tabla 5.1](https://media.toyota-forklifts.eu/published/21441_Original%20document_toyota%20mh.pdf) especifica 16 km/h con/sin carga para los modelos 8FBE15T, 8FBEK16T y 8FBE16T. No representa una velocidad normal universal ni identifica este juguete. Dividir esa velocidad entre 64, suponiendo escala espacial 1:64 y el mismo tiempo, da 0.06944 m/s (6.94 cm/s); es sólo un ejemplo matemático, no una calibración del motor del juguete. Por ello se conservan los valores actuales hasta disponer de un recorrido cronometrado.
+
+Para calibrar: medir el vehículo con regla, indicando si cada dimensión incluye accesorios; marcar un tramo recto de 50 cm y registrar tres tiempos por modo, con la misma superficie y estado de batería. Calcular cada velocidad como distancia/tiempo y registrar los resultados y su variación. Medir también el tiempo y recorrido de elevación y un giro reproducible. Ajustar después el gemelo y repetir la comparación. Hasta entonces no se afirma precisión dimensional del 5 %, velocidad física conocida ni sincronización exacta.

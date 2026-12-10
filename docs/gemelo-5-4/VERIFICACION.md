@@ -60,3 +60,7 @@
 - Cabecera compacta con modalidad, AWS y STOP; la altura disponible se reparte entre mando/captura y gemelo. Texto alternativo de voz, diagnóstico, ayudas, bitácora y secuencias se despliegan sólo cuando se necesitan.
 - Se midió en navegador el scroll de documento, panel de entrada e iframe a 1920×960 y 1366×768 para las cuatro modalidades. Los controles de operación permanecen accesibles; los grupos extendidos y ventanas de poca altura conservan desplazamiento localizado.
 - No cambia el arbitraje, sensores ni transportes. 56 pruebas de entradas y 14 de mando conservadas.
+
+## Confirmación funcional del usuario · 10 de diciembre de 2026
+
+El usuario reportó pruebas satisfactorias de joystick, cámara, sensores e interpretación por IA, con respuesta del montacargas físico y del modelo 3D. Se registra como validación funcional realizada por el operador, no como ensayo físico realizado por el desarrollador. También confirmó dos modos de velocidad. Siguen pendientes las dimensiones medidas, los tiempos/distancias físicos, la comparación de errores y una medición sostenida de rendimiento. Véase MODELO-Y-MEDIDAS.md para distinguir los valores virtuales de la referencia externa de otro juguete.
