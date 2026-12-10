@@ -66,7 +66,8 @@
   accent-color: #f6c542;
   flex-shrink: 0;
 }
-.input-console button {
+.input-console
+  button:not(.physical-key):not(.expand-control):not(.stop-button) {
   min-height: 44px;
   border-radius: 9px;
   border: 1px solid #66714e;
@@ -267,4 +268,304 @@ body[data-input-source] {
 }
 .input-console #buyer-control p {
   font-size: 13px;
+}
+
+/* CONTROL is a workspace, not an extra child of the legacy sidebar grid. */
+body[data-input-source]:has(#view-control:not([hidden])) .app-shell {
+  height: auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+}
+body[data-input-source] {
+  padding-bottom: 0;
+}
+body .app-shell .page-wrap:has(#view-control:not([hidden])) {
+  display: block !important;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 24px clamp(16px, 3vw, 44px);
+  overflow: visible;
+  flex: 1;
+}
+body .page-wrap:has(#view-control:not([hidden])) > .intro-row {
+  display: flex;
+  margin: 0 0 18px;
+  align-items: center;
+}
+body .page-wrap:has(#view-control:not([hidden])) > .status-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 0 16px;
+}
+body .page-wrap:has(#view-control:not([hidden])) > .view-nav {
+  width: max-content;
+  max-width: 100%;
+  margin: 0 0 22px;
+}
+body .page-wrap > #view-control:not([hidden]) {
+  display: block !important;
+}
+body .page-wrap:has(#view-control:not([hidden])) .control-layout {
+  display: block !important;
+}
+body .page-wrap:has(#view-control:not([hidden])) .commands-panel {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  min-width: 0;
+}
+.input-console {
+  background: #1c2320;
+  padding: clamp(16px, 2vw, 28px);
+}
+.input-console-heading {
+  margin-bottom: 12px;
+}
+.input-toolbar {
+  gap: 16px;
+  align-items: center;
+}
+.input-toolbar > label:first-child {
+  flex: 1;
+  max-width: 420px;
+}
+.input-toolbar .input-check {
+  padding: 10px 14px;
+  border: 1px solid #46534b;
+  border-radius: 10px;
+}
+#input-notice {
+  margin: 10px 0;
+  padding: 10px 14px;
+}
+.input-setup-help {
+  margin: 0 0 12px;
+}
+.input-setup-help summary {
+  color: #bac6bc;
+  font-size: 13px;
+  padding: 8px 0;
+}
+.input-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 28px;
+  margin-top: 20px;
+  align-items: start;
+}
+.input-controls {
+  min-width: 0;
+}
+.input-controls .input-panel {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+body:not(.control-expanded)
+  .app-shell
+  .input-controls
+  .commands-panel
+  .controller-face {
+  width: 100%;
+  max-width: 760px;
+}
+.input-twin {
+  min-width: 0;
+  padding: 0 0 14px;
+  background: #151c18;
+  border: 1px solid #3e4b42;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.input-twin > summary {
+  padding: 14px 16px;
+}
+.input-twin > .input-help,
+.input-twin > .observer-link {
+  margin: 12px 16px;
+}
+.input-twin iframe {
+  height: clamp(360px, 40vw, 520px);
+  border: 0;
+  border-radius: 0;
+}
+.observer-link {
+  display: inline-block;
+  color: #ffd071;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  line-height: 1.6;
+}
+.input-console #buyer-control:not([hidden]) {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  background: #222d25;
+}
+.input-console #buyer-control > strong {
+  display: block;
+  font-size: 14px;
+}
+.input-console #buyer-control > p {
+  flex: 1 1 230px;
+  max-width: none;
+  font-size: 13px;
+}
+.input-console #buyer-control .account-actions {
+  flex-wrap: wrap;
+}
+.input-console #buyer-control button {
+  min-height: 42px;
+  font-size: 13px;
+}
+.control-automation {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-top: 16px;
+  padding: 14px 18px;
+}
+.control-automation > summary {
+  cursor: pointer;
+  color: #c0c9c1;
+  font-size: 14px;
+}
+body .page-wrap:has(#view-control:not([hidden])) .demo-panel {
+  margin-top: 14px;
+  border: 0;
+  padding: 0;
+  min-height: 0;
+}
+body .page-wrap:has(#view-control:not([hidden])) .activity-line {
+  margin: 16px 0 0;
+}
+body[data-input-source]:not([data-input-source="joystick"])
+  .input-controls
+  .commands-panel {
+  display: none !important;
+}
+body:not(.control-expanded) .input-controls .remote-safety #stop-button {
+  display: none;
+}
+body:not(.control-expanded) .input-controls .remote-safety {
+  display: block;
+  position: static;
+}
+#input-emergency {
+  bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  min-height: 48px;
+  padding: 12px 22px;
+}
+@media (max-width: 1100px) {
+  .input-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .input-twin iframe {
+    height: 460px;
+  }
+}
+@media (max-width: 740px) {
+  body .app-shell .page-wrap:has(#view-control:not([hidden])) {
+    padding: 16px 12px;
+  }
+  body .page-wrap:has(#view-control:not([hidden])) > .intro-row {
+    align-items: start;
+    margin-bottom: 14px;
+  }
+  body .page-wrap:has(#view-control:not([hidden])) > .view-nav {
+    width: 100%;
+    margin-bottom: 14px;
+  }
+  .input-console-heading {
+    flex-direction: row;
+    align-items: start;
+    gap: 10px;
+  }
+  .input-console h2 {
+    font-size: 21px;
+  }
+  .input-console-heading > span {
+    font-size: 10px;
+    padding: 7px 9px;
+    flex-shrink: 0;
+  }
+  .input-toolbar {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px 12px;
+  }
+  .input-toolbar > label:first-child {
+    max-width: none;
+    flex-basis: 100%;
+    margin: 0;
+  }
+  .input-toolbar .input-check {
+    margin: 0;
+    padding: 7px 10px;
+  }
+  .input-workspace {
+    gap: 20px;
+    margin-top: 14px;
+  }
+  .input-twin iframe {
+    height: 350px;
+  }
+  .input-camera-stage {
+    aspect-ratio: 4/3;
+  }
+  .input-actions > button {
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+  .input-help {
+    font-size: 12px;
+  }
+  #input-emergency {
+    left: auto;
+    right: 12px;
+    width: auto;
+    min-width: 150px;
+  }
+  .input-console #buyer-control .account-actions {
+    width: 100%;
+  }
+  .input-console #buyer-control .account-actions > button {
+    flex: 1;
+  }
+}
+/* Keep navigation and setup available in phone landscape, too. */
+@media (max-width: 1000px) and (orientation: landscape) {
+  body[data-input-source]:has(#view-control:not([hidden]))
+    :is(.topbar, .intro-row, .status-grid, .view-nav, .activity-line, .footer) {
+    display: flex;
+  }
+  body[data-input-source]:has(#view-control:not([hidden])) .status-grid {
+    display: grid;
+  }
+  .input-controls .commands-panel .panel-heading {
+    display: flex;
+  }
+  .input-controls .remote-shell {
+    min-height: 0;
+    padding: 8px;
+  }
+  .input-console #buyer-control:not([hidden]) {
+    position: static;
+    transform: none;
+    max-width: none;
+  }
+  .control-automation .demo-panel {
+    display: flex !important;
+  }
+}
+.input-controls .physical-key {
+  min-width: 44px;
+  min-height: 44px;
 }

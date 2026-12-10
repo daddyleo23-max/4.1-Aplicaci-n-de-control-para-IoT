@@ -42,7 +42,10 @@ export function calibrate(samples) {
     mean = { time: samples.at(-1).time };
   for (const k of ["alpha", "beta", "gamma"]) {
     const differences = samples.map((s) => circular(s[k] - ref[k]));
-    if (Math.max(...differences) - Math.min(...differences) > 3)
+    if (
+      Math.max(...differences) - Math.min(...differences) >
+      (k === "alpha" ? 15 : 5)
+    )
       throw new Error(
         "El teléfono se movió durante la calibración; inténtalo de nuevo.",
       );
@@ -93,7 +96,12 @@ export function interpret(
       ? c.tiltExit
       : c.tiltEnter;
   // Alpha es informativo: el montacargas no tiene un comando de cabina giratoria.
-  if (Math.abs(b) > betaLimit && Math.abs(g) > gammaLimit)
+  if (
+    Math.abs(b) > betaLimit &&
+    Math.abs(g) > gammaLimit &&
+    Math.max(Math.abs(b), Math.abs(g)) <
+      Math.min(Math.abs(b), Math.abs(g)) * 1.35
+  )
     return {
       kind: "conflict",
       command: "DETENER",
@@ -101,7 +109,7 @@ export function interpret(
       delta: d,
     };
   const command =
-    Math.abs(b) > betaLimit
+    Math.abs(b) > betaLimit && Math.abs(b) >= Math.abs(g)
       ? b < 0
         ? "ADELANTE"
         : "ATRAS"

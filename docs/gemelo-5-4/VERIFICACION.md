@@ -45,3 +45,11 @@
 - Transportes sintéticos aislados de AWS: sesión y reserva compartidas, cero escrituras de movimientos en DEMO, confirmación de voz única y STOP, cambio de fuente, pérdida de WSS, neutral preservado y respuesta IA tardía descartada.
 - Los apartados anteriores registran etapas históricas; el arbitraje posterior ya está implementado. El usuario confirmó antes el backend combinado y las aplicaciones independientes, no todavía la captura real de esta interfaz nueva.
 - Sin cambios a RDS, Caddy o secretos. La ejecución física, precisión sensorial y permisos en teléfono requieren comprobación del usuario.
+
+## Diseño y tolerancias · 10 de diciembre de 2026
+
+- Reproducción visual del problema aportado: `display:contents` del escritorio antiguo dejaba la consola nueva en la columna estrecha. Se restauró un espacio de trabajo propio con capturador/mando y gemelo en dos columnas, reserva flexible y ayudas secundarias desplegables.
+- Revisión en 1440×1000, 390×844 y navegación a 844×390; mando sostenido DEMO conservado y controles circulares sin reglas genéricas de botones de captura.
+- 56/56 pruebas de entradas, 35/35 de gemelo y 14/14 de mando. El adaptador sensorial completo se ejercitó con lecturas simuladas: calibración, avance con deriva, diagonal prolongada sin perder habilitación, recuperación estable, lectura aislada ausente sin deshabilitar el botón y pérdida persistente que exige rearme.
+- Se añadió enlace e instrucciones para observación desde otra pantalla. La computadora no debe adquirir la reserva que usa el teléfono.
+- El servicio AWS agotó el tiempo de espera durante la revisión; no se enviaron movimientos reales. La nueva sensación de uso requiere confirmación en el Samsung del usuario.
