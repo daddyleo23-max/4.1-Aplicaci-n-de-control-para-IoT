@@ -565,3 +565,501 @@ body:not(.control-expanded) .input-controls .remote-safety {
     display: flex !important;
   }
 }
+
+/* Shared desktop shell: same sidebar as MONITOREO, operational area to the right. */
+@media (min-width: 1001px) {
+  body[data-input-source]:has(#view-control:not([hidden])) .app-shell {
+    display: grid;
+    height: 100dvh;
+    min-height: 0;
+    grid-template-rows: 56px minmax(0, 1fr) 36px;
+    padding-bottom: 0;
+  }
+  body .app-shell .page-wrap:has(#view-control:not([hidden])) {
+    display: grid !important;
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 18px 24px;
+    gap: 16px 26px;
+    overflow: auto;
+    min-height: 0;
+    grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+  }
+  body .page-wrap:has(#view-control:not([hidden])) > .intro-row {
+    grid-column: 1;
+    grid-row: 1;
+    display: block;
+    margin: 0;
+  }
+  body .page-wrap:has(#view-control:not([hidden])) > .status-grid {
+    grid-column: 1;
+    grid-row: 2;
+    grid-template-columns: 1fr;
+    margin: 0;
+  }
+  body .page-wrap:has(#view-control:not([hidden])) > .view-nav {
+    grid-column: 1;
+    grid-row: 3;
+    width: 100%;
+    margin: 0;
+  }
+  body
+    .page-wrap:has(#view-control:not([hidden]))
+    > #view-control:not([hidden]) {
+    display: flex !important;
+    flex-direction: column;
+    gap: 10px;
+    grid-column: 2;
+    grid-row: 1/5;
+    min-height: 0;
+    min-width: 0;
+  }
+  #input-console {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .input-configuration {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 18px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .input-console-heading {
+    margin: 0;
+    gap: 12px;
+  }
+  .input-console-heading .eyebrow {
+    font-size: 9px;
+    margin-bottom: 4px;
+  }
+  .input-console-heading h2 {
+    font-size: 21px;
+    margin: 0;
+  }
+  .input-console-heading > span {
+    font-size: 10px;
+    padding: 6px 9px;
+    white-space: nowrap;
+  }
+  .input-toolbar {
+    gap: 10px;
+    flex-wrap: nowrap;
+  }
+  .input-toolbar label {
+    margin: 0;
+    font-size: 12px;
+  }
+  .input-toolbar > label:first-child {
+    max-width: 260px;
+  }
+  .input-toolbar select {
+    min-width: 180px;
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .input-toolbar .input-check {
+    padding: 6px 10px;
+    white-space: nowrap;
+    margin-top: 18px;
+  }
+  #input-emergency {
+    position: static;
+    margin: 18px 0 0;
+    min-width: 120px;
+    min-height: 38px;
+    padding: 8px 12px;
+    font-size: 12px;
+    box-shadow: none;
+  }
+  #input-notice {
+    grid-column: 1/-1;
+    margin: 0;
+    padding: 7px 10px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  #input-test-label {
+    grid-column: 1/-1;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .input-setup-help {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .input-setup-help summary {
+    font-size: 12px;
+    padding: 3px 0;
+  }
+  .input-console #buyer-control:not([hidden]) {
+    grid-column: 1/-1;
+    margin: 0;
+    padding: 8px 10px;
+    gap: 8px 12px;
+  }
+  .input-console #buyer-control button {
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .input-workspace {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+    margin: 0;
+    align-items: stretch;
+  }
+  .input-controls {
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: thin;
+    padding-right: 3px;
+  }
+  .input-twin {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+  }
+  .input-twin > summary {
+    flex-shrink: 0;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .input-twin:not([open]) {
+    display: block;
+    align-self: start;
+  }
+  .input-twin iframe {
+    height: auto;
+    min-height: 240px;
+    flex: 1;
+    width: 100%;
+  }
+  .twin-help {
+    flex-shrink: 0;
+    padding: 0 12px;
+    max-height: 180px;
+    overflow: auto;
+  }
+  .twin-help summary {
+    font-size: 11px;
+    padding: 8px 0;
+    color: #b4c1b5;
+  }
+  .twin-help .input-help {
+    font-size: 11px;
+    line-height: 1.4;
+    margin: 8px 0;
+  }
+  .twin-help .observer-link {
+    font-size: 12px;
+  }
+  .input-history {
+    flex-shrink: 0;
+  }
+  .input-history > summary {
+    padding: 3px 0;
+    font-size: 12px;
+  }
+  .input-history[open] .input-log {
+    max-height: 120px;
+    margin: 4px 0;
+  }
+  body .page-wrap:has(#view-control:not([hidden])) .control-layout {
+    flex-shrink: 0;
+  }
+  .control-automation {
+    margin: 0;
+    padding: 8px 12px;
+  }
+  .control-automation > summary {
+    font-size: 12px;
+  }
+  .control-automation[open] {
+    max-height: 240px;
+    overflow: auto;
+  }
+  body .page-wrap:has(#view-control:not([hidden])) .activity-line {
+    display: none;
+  }
+  body:not(.control-expanded)
+    .app-shell
+    .input-controls
+    .commands-panel
+    .controller-face {
+    width: min(100%, calc((100dvh - 390px) * 1.48));
+    min-width: 260px;
+    margin: 8px auto;
+  }
+  .input-controls .commands-panel .panel-heading {
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .input-controls .commands-panel h2 {
+    font-size: 16px;
+  }
+  .input-controls .commands-panel .eyebrow {
+    font-size: 8px;
+    margin-bottom: 4px;
+  }
+  .input-controls .remote-safety {
+    margin-top: 6px;
+    padding-top: 8px;
+  }
+  .input-camera-stage {
+    max-height: calc(100dvh - 440px);
+    min-height: 180px;
+  }
+  .input-panel .input-actions {
+    margin: 6px 0;
+    gap: 6px;
+  }
+  .input-panel p {
+    margin: 6px 0;
+    font-size: 13px;
+  }
+  .input-console .input-panel button {
+    min-height: 38px;
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+  .input-console .input-panel summary {
+    font-size: 12px;
+    padding: 7px 0;
+  }
+  #input-voice:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+  .voice-capture,
+  .voice-review {
+    min-width: 0;
+  }
+  .voice-review {
+    border-left: 1px solid #3d4b40;
+    padding-left: 14px;
+  }
+  .voice-review::before {
+    content: "REVISAR Y CONFIRMAR";
+    font: 10px monospace;
+    color: #dfc377;
+    letter-spacing: 0.06em;
+  }
+  .input-console #voice-proposal {
+    font-size: 11px;
+    line-height: 1.5;
+    padding: 12px;
+    margin: 10px 0;
+    max-height: 260px;
+    overflow: auto;
+  }
+  .input-console #input-voice label {
+    font-size: 12px;
+    line-height: 1.45;
+    margin: 8px 0;
+  }
+  .input-console #input-voice .input-check {
+    align-items: start;
+  }
+  .input-console #input-voice textarea {
+    min-height: 60px;
+  }
+  .input-console #input-voice select {
+    min-width: 0;
+  }
+}
+@media (min-width: 1001px) and (max-width: 1450px) {
+  body .app-shell .page-wrap:has(#view-control:not([hidden])) {
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 12px 20px;
+  }
+  .input-configuration {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .input-toolbar {
+    justify-content: space-between;
+  }
+  .input-toolbar > label:first-child {
+    max-width: 300px;
+  }
+  .input-toolbar .input-check,
+  #input-emergency {
+    margin-top: 0;
+  }
+  .input-toolbar > label:first-child {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .input-workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    gap: 12px;
+  }
+  #input-voice:not([hidden]) {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .voice-review {
+    border-left: 0;
+    border-top: 1px solid #3d4b40;
+    padding: 10px 0 0;
+  }
+}
+@media (min-width: 1001px) and (max-height: 780px) {
+  body .app-shell .page-wrap:has(#view-control:not([hidden])) {
+    padding: 12px 20px;
+    gap: 10px 20px;
+  }
+  #input-console {
+    padding: 12px;
+    gap: 7px;
+  }
+  .input-console-heading h2 {
+    font-size: 18px;
+  }
+  .input-twin iframe {
+    min-height: 200px;
+  }
+}
+/* New optional groups retain normal document flow on small screens. */
+@media (max-width: 1000px) {
+  .voice-review {
+    margin-top: 14px;
+    border-top: 1px solid #485141;
+    padding-top: 12px;
+  }
+  .twin-help {
+    margin: 0 14px;
+  }
+}
+.control-activity {
+  display: none;
+}
+@media (min-width: 1001px) {
+  .input-twin[open] {
+    display: block;
+  }
+  .input-twin-body {
+    height: calc(100% - 40px);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .input-twin-body iframe {
+    flex: 1;
+    min-height: 180px;
+    height: 0;
+  }
+  body .page-wrap:has(#view-control:not([hidden])) > .control-activity {
+    display: flex;
+    grid-column: 1;
+    grid-row: 4;
+    align-self: start;
+    flex-direction: column;
+    align-items: start;
+    gap: 10px;
+    margin: 0;
+    padding: 16px;
+  }
+  .control-activity .activity-label {
+    font-size: 9px;
+  }
+  .control-activity p {
+    font-size: 14px;
+  }
+  body:not(.control-expanded) .input-controls .remote-shell {
+    padding: 0;
+    min-height: 0;
+    border: 0;
+    box-shadow: none;
+    background: none;
+  }
+  body:not(.control-expanded) .input-controls .expand-control {
+    min-height: 28px;
+    padding: 4px 10px;
+    margin-bottom: 5px;
+    font-size: 11px;
+  }
+  body:not(.control-expanded) .input-controls .remote-note {
+    font-size: 8px;
+    line-height: 1.35;
+  }
+  body:not(.control-expanded) .input-controls .remote-safety {
+    margin-top: 4px;
+    padding-top: 5px;
+  }
+  body:not(.control-expanded) .input-controls .commands-panel .controller-face {
+    width: min(100%, calc((100dvh - 450px) * 1.35));
+  }
+}
+@media (max-width: 1000px) {
+  body .page-wrap:has(#view-control:not([hidden])) > .control-activity {
+    display: flex;
+  }
+}
+@media (min-width: 1001px) {
+  .input-controls {
+    container-type: size;
+  }
+  body:not(.control-expanded)
+    .app-shell
+    .input-controls
+    .commands-panel
+    .controller-face {
+    width: min(100%, calc((100dvh - 480px) * 1.25));
+    width: min(100%, calc((100cqh - 150px) * 1.48));
+  }
+}
+@media (min-width: 1001px) {
+  .input-twin[open] {
+    position: relative;
+  }
+  .input-twin-body {
+    position: absolute;
+    inset: 40px 0 0;
+    height: auto;
+  }
+  .input-twin:not([open]) .input-twin-body {
+    display: none;
+  }
+  body:not(.control-expanded)
+    .app-shell
+    .input-controls
+    .commands-panel
+    .controller-face {
+    width: min(100%, calc((100cqh - 170px) * 1.48));
+  }
+}
+@media (min-width: 1200px) and (max-width: 1450px) {
+  #input-voice:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .voice-review {
+    border-top: 0;
+    border-left: 1px solid #3d4b40;
+    padding: 0 0 0 12px;
+  }
+}
+@media (min-width: 1001px) {
+  .input-camera-stage {
+    height: clamp(150px, calc(100cqh - 220px), 440px);
+    min-height: 150px;
+    aspect-ratio: auto;
+  }
+}
