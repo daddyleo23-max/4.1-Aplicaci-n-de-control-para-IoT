@@ -1,4 +1,4 @@
-import { initializeInputs } from "./inputs/app.js?v=workspace-20261210-r2";
+import { initializeInputs } from "./inputs/app.js?v=sensor-buttons-20261210-r5";
 import { COMMANDS as LOCAL_NAMES } from "./twin/twin-config.js";
 import {
   supportsCompositeControl,

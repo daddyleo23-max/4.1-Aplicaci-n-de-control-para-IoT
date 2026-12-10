@@ -19,6 +19,7 @@ export function sensorInput({ router, notice }) {
     shake = initialShake(),
     pointer = null,
     pulsing = false,
+    auxiliaryEpoch = 0,
     previous = null,
     shakeNeutralRequired = false;
   const angle = () => screen.orientation?.angle ?? window.orientation ?? 0;
@@ -80,6 +81,7 @@ export function sensorInput({ router, notice }) {
     },
   });
   function close() {
+    auxiliaryEpoch++;
     gate.cancel();
     manager.stop();
     sample = motion = filtered = reference = samples = null;
@@ -219,14 +221,58 @@ export function sensorInput({ router, notice }) {
         $("sensor-sensitivity").value = "12";
       gate.disarm("Ajuste cambiado; vuelve a neutral y habilita.");
     };
+  // Auxiliary buttons are bounded one-shot inputs, independent of the tilt deadman.
+  // Handle pointerdown directly: a second touch is not guaranteed to produce click.
   for (const [id, name] of [
     ["sensor-horn", "SONIDO"],
     ["sensor-speed", "VELOCIDAD"],
-  ])
-    $(id).onclick = () => {
-      if (gate.armed) void router.send("sensors", name);
-      else notice("Mantén habilitación antes de usar el mecanismo.");
+  ]) {
+    const activate = async () => {
+      if (router.source !== "sensors" || router.switching || pulsing) return;
+      gate.cancel();
+      pointer = null;
+      shake = initialShake();
+      shakeNeutralRequired = false;
+      pulsing = true;
+      const epoch = ++auxiliaryEpoch;
+      const label = name === "SONIDO" ? "Claxon" : "Velocidad";
+      $("sensor-arm-state").textContent = label + " · pulso de 500 ms";
+      try {
+        if (await router.stop("sensors")) {
+          if (
+            epoch !== auxiliaryEpoch ||
+            router.source !== "sensors" ||
+            router.switching
+          )
+            return;
+          const ok = await router.pulse("sensors", name, 500);
+          if (epoch === auxiliaryEpoch) {
+            const message = ok
+              ? label +
+                " finalizado. Vuelve a mantener habilitación para inclinar."
+              : label + " cancelado o sin confirmar.";
+            $("sensor-arm-state").textContent = message;
+            notice(message);
+          }
+        } else if (epoch === auxiliaryEpoch) {
+          const message =
+            "STOP sin confirmar. No se envió " + label.toLowerCase() + ".";
+          $("sensor-arm-state").textContent = message;
+          notice(message);
+        }
+      } finally {
+        if (epoch === auxiliaryEpoch) pulsing = false;
+      }
     };
+    $(id).onpointerdown = (event) => {
+      if (event.button !== undefined && event.button !== 0) return;
+      event.preventDefault();
+      void activate();
+    };
+    $(id).onclick = (event) => {
+      if (event.detail === 0) void activate(); // keyboard / assistive activation
+    };
+  }
   const rotate = () =>
     gate.disarm("Pantalla girada. Vuelve a vertical; neutral conservado.");
   screen.orientation?.addEventListener("change", rotate);
@@ -234,6 +280,8 @@ export function sensorInput({ router, notice }) {
   return {
     close,
     cancel: () => {
+      auxiliaryEpoch++;
+      pulsing = false;
       gate.cancel();
       pointer = null;
       shake = initialShake();

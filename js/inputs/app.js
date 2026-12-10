@@ -1,6 +1,6 @@
 import { ControlArbiter } from "./control-arbiter.js";
 import { cameraInput } from "./camera-input.js?v=workspace-20261210-r2";
-import { sensorInput } from "./sensor-input.js?v=workspace-20261210-r2";
+import { sensorInput } from "./sensor-input.js?v=sensor-buttons-20261210-r5";
 import { voiceInput } from "./voice-input.js";
 import { twinBridge } from "./twin-bridge.js";
 import { currentToken } from "../account-session.js";
