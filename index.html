@@ -88,8 +88,8 @@
         <nav aria-label="Secciones de la aplicación" class="view-nav">
           <button
             aria-controls="view-control"
-            aria-pressed="true"
-            class="view-tab is-active"
+            aria-pressed="false"
+            class="view-tab"
             id="tab-control"
             type="button"
           >
@@ -106,9 +106,8 @@
           </button>
           <button
             aria-controls="view-admin"
-            aria-pressed="false"
-            class="view-tab"
-            hidden=""
+            aria-pressed="true"
+            class="view-tab is-active"
             id="tab-admin"
             type="button"
           >
@@ -118,6 +117,7 @@
         <section
           aria-labelledby="tab-control"
           class="app-view"
+          hidden=""
           id="view-control"
         >
           <button
@@ -710,7 +710,6 @@
               </div>
               <details class="input-twin" open="">
                 <summary>Gemelo digital · pose estimada</summary>
-
                 <div class="input-twin-body">
                   <iframe
                     id="control-twin"
@@ -891,7 +890,6 @@
         <section
           aria-labelledby="tab-admin"
           class="app-view account-view"
-          hidden=""
           id="view-admin"
         >
           <div class="account-heading">
@@ -1015,7 +1013,10 @@
         >
       </footer>
     </div>
-    <script src="./js/main.js?v=workspace-20261210-r2" type="module"></script>
+    <script
+      src="./js/main.js?v=account-home-20261210-r4"
+      type="module"
+    ></script>
     <script src="./js/administration.js" type="module"></script>
   </body>
 </html>

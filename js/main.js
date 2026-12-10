@@ -25,7 +25,7 @@ import {
 import { connectWebSocket } from "./websocket-client.js";
 import { bindJoystick } from "./joystick.js";
 import { startHealthPolling } from "./connection-status.js";
-import "./monitoring.js";
+import "./monitoring.js?v=account-home-20261210-r4";
 import "./buyer-control.js";
 import { openDemoPanel } from "./presentation.js";
 import { currentToken } from "./account-session.js";

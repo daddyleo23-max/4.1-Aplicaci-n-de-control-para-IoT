@@ -211,7 +211,12 @@ document.addEventListener('iot:ws-message', (event) => {
   if (isIndividual && active) syncHistory();
 });
 
-window.addEventListener('hashchange', () => setView(window.location.hash === '#cuenta' ? 'admin' : window.location.hash === '#monitoreo' ? 'monitor' : 'control', false));
+function viewFromHash() {
+  if (location.hash === '#control') return 'control';
+  if (location.hash === '#monitoreo') return 'monitor';
+  return 'admin';
+}
+window.addEventListener('hashchange', () => setView(viewFromHash(), false));
 
 document.addEventListener('iot:vehicle-name', (event) => {
   if (event.detail?.name) knownVehicleName = event.detail.name;
@@ -239,5 +244,5 @@ function resetMonitoring() {
 document.addEventListener('iot:account-session', () => { if (config.sessionAuth) resetMonitoring(); });
 document.addEventListener('iot:select-vehicle', () => { if (config.sessionAuth) resetMonitoring(); });
 
-if (window.location.hash === '#monitoreo') setView('monitor', false);
-if (window.location.hash === '#cuenta') setView('admin', false);
+// El enlace principal comienza en Mi cuenta; los enlaces directos se respetan.
+setView(viewFromHash(), !location.hash || location.hash === '#inicio');
