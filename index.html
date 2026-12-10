@@ -2,14 +2,24 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <meta name="theme-color" content="#171a1b" />
-    <meta name="description" content="Panel web de control para Montacargas IoT." />
+    <meta
+      name="description"
+      content="Panel web de control para Montacargas IoT."
+    />
     <title>Control IoT · Montacargas</title>
     <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="./css/styles.css" />
+    <link rel="stylesheet" href="./css/inputs.css" />
   </head>
   <body>
     <div class="app-shell">
@@ -18,8 +28,13 @@
           <span class="brand-mark" aria-hidden="true">⬡</span>
           <span><strong>MODEL</strong><small>CONTROL IoT</small></span>
         </a>
-        <a class="twin-preview-link" href="./gemelo.html">Gemelo 3D <small>Vista previa</small></a>
-        <span class="vehicle-chip"><span class="vehicle-dot"></span><span id="vehicle-name">Montacargas IoT</span></span>
+        <a class="twin-preview-link" href="./gemelo.html"
+          >Gemelo 3D <small>Vista previa</small></a
+        >
+        <span class="vehicle-chip"
+          ><span class="vehicle-dot"></span
+          ><span id="vehicle-name">Montacargas IoT</span></span
+        >
       </header>
 
       <main id="inicio" class="container-fluid page-wrap">
@@ -27,7 +42,9 @@
           <div>
             <p class="eyebrow">MANDO 2.4 GHz <span>·</span> VEHÍCULO 01</p>
             <h1 id="page-title">Control del <span>montacargas</span></h1>
-            <p class="intro-copy">El control de dos joysticks, adaptado a la web</p>
+            <p class="intro-copy">
+              El control de dos joysticks, adaptado a la web
+            </p>
           </div>
           <div class="connection-summary" aria-label="Estado de conectividad">
             <span class="summary-pulse" aria-hidden="true"></span>
@@ -38,189 +55,872 @@
         <section class="status-grid" aria-label="Indicadores de conectividad">
           <article class="status-card" id="status-ws" data-state="checking">
             <span class="status-icon" aria-hidden="true">↔</span>
-            <div><span class="status-label">WebSocket WSS</span><strong class="status-value">Conectando</strong><small class="status-detail">Sesión de este navegador</small></div>
+            <div>
+              <span class="status-label">WebSocket WSS</span
+              ><strong class="status-value">Conectando</strong
+              ><small class="status-detail">Sesión de este navegador</small>
+            </div>
             <span class="status-led" aria-hidden="true"></span>
           </article>
           <article class="status-card" id="status-api" data-state="checking">
             <span class="status-icon" aria-hidden="true">⌘</span>
-            <div><span class="status-label">Servidor AWS · API REST</span><strong class="status-value">Comprobando</strong><small class="status-detail">Disponibilidad del servicio de salud</small></div>
+            <div>
+              <span class="status-label">Servidor AWS · API REST</span
+              ><strong class="status-value">Comprobando</strong
+              ><small class="status-detail"
+                >Disponibilidad del servicio de salud</small
+              >
+            </div>
             <span class="status-led" aria-hidden="true"></span>
           </article>
           <article class="status-card" id="status-db" data-state="unknown">
             <span class="status-icon" aria-hidden="true">▤</span>
-            <div><span class="status-label">Amazon RDS</span><strong class="status-value">Sin verificar</strong><small class="status-detail">Diagnóstico del backend</small></div>
+            <div>
+              <span class="status-label">Amazon RDS</span
+              ><strong class="status-value">Sin verificar</strong
+              ><small class="status-detail">Diagnóstico del backend</small>
+            </div>
             <span class="status-led" aria-hidden="true"></span>
           </article>
         </section>
 
         <nav class="view-nav" aria-label="Secciones de la aplicación">
-          <button class="view-tab is-active" id="tab-control" type="button" aria-controls="view-control" aria-pressed="true">CONTROL</button>
-          <button class="view-tab" id="tab-monitor" type="button" aria-controls="view-monitor" aria-pressed="false">MONITOREO</button>
-          <button class="view-tab" id="tab-admin" type="button" aria-controls="view-admin" aria-pressed="false" hidden>MI CUENTA</button>
+          <button
+            class="view-tab is-active"
+            id="tab-control"
+            type="button"
+            aria-controls="view-control"
+            aria-pressed="true"
+          >
+            CONTROL
+          </button>
+          <button
+            class="view-tab"
+            id="tab-monitor"
+            type="button"
+            aria-controls="view-monitor"
+            aria-pressed="false"
+          >
+            MONITOREO
+          </button>
+          <button
+            class="view-tab"
+            id="tab-admin"
+            type="button"
+            aria-controls="view-admin"
+            aria-pressed="false"
+            hidden
+          >
+            MI CUENTA
+          </button>
         </nav>
 
-        <section id="view-control" class="app-view" aria-labelledby="tab-control">
-          <button id="control-account" class="account-return" type="button" hidden>Mi cuenta</button>
-        <div class="control-layout">
-        <section class="panel commands-panel" aria-labelledby="commands-title">
-          <div class="panel-heading">
-            <div><p class="eyebrow">01 / MANDO 2.4 GHz</p><h2 id="commands-title">Control del montacargas</h2></div>
-            <span class="catalog-count" id="command-count">Cargando funciones…</span>
-          </div>
-          <section class="auth-panel" id="auth-panel" aria-label="Autorización de comandos" hidden>
-            <div class="auth-copy"><strong>Autorizar comandos</strong><small id="auth-help">La clave se conserva solo en memoria durante esta pestaña.</small></div>
-            <div class="auth-entry">
-              <label class="visually-hidden" for="api-key-input">Clave API</label>
-              <input id="api-key-input" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="Introduce tu API key">
-              <button id="authorize-button" type="button">Autorizar</button>
-              <button id="forget-key-button" type="button" hidden>Olvidar</button>
-            </div>
-            <p id="auth-status" role="status" aria-live="polite">No se ha guardado ninguna clave.</p>
-          </section>
-          <section id="buyer-control" class="auth-panel" aria-label="Reserva exclusiva de control" hidden>
-            <strong>Control exclusivo</strong>
-            <p role="status" aria-live="polite">Adquiere el control para enviar movimientos o demos.</p>
-            <div class="account-actions">
-              <button type="button" data-acquire>Adquirir control</button>
-              <button type="button" data-release disabled>Liberar control</button>
-            </div>
-          </section>
-          <div class="remote-shell">
-            <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <symbol id="icon-up" viewBox="0 0 24 24"><path d="M12 3 4.5 12h4.7v8h5.6v-8h4.7L12 3Z"/></symbol>
-              <symbol id="icon-down" viewBox="0 0 24 24"><path d="M12 21 19.5 12h-4.7V4H9.2v8H4.5L12 21Z"/></symbol>
-              <symbol id="icon-left" viewBox="0 0 24 24"><path d="M3 12 12 4.5v4.7h8v5.6h-8v4.7L3 12Z"/></symbol>
-              <symbol id="icon-right" viewBox="0 0 24 24"><path d="M21 12 12 4.5v4.7H4v5.6h8v4.7l9-7.5Z"/></symbol>
-              <symbol id="icon-power-horn" viewBox="0 0 48 48"><path d="M24 5v15m-10-8a18 18 0 1 0 20 0" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M17 29h5l9-6v17l-9-6h-5z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M34 28q5 3.5 0 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
-              <symbol id="icon-speed" viewBox="0 0 48 48"><path d="M8 34a19 19 0 1 1 32 0M12 33h24M24 26l10-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M24 26a3 3 0 1 0 0 .1" fill="currentColor"/><path d="m10 19 4 2m3-10 2 4m11-4-2 4m10 4-4 2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
-              <symbol id="icon-light-sound" viewBox="0 0 48 48"><path d="M15 21a9 9 0 1 1 18 0c0 4-2 6-4 8-.8.8-1 2-1 3h-8c0-1-.2-2.2-1-3-2-2-4-4-4-8Zm6 15h6m-5 4h4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M37 18q6 6 0 12m3-16q10 10 0 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
-              <symbol id="icon-fork-up" viewBox="0 0 48 48"><path d="M8 35h27M12 35V20h18v15M30 25h5l5 10M17 20v-5h10v5M22 14V5m-5 5 5-5 5 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="38" r="3" fill="currentColor"/><circle cx="32" cy="38" r="3" fill="currentColor"/></symbol>
-              <symbol id="icon-gear" viewBox="0 0 48 48"><path d="m20 5 8 0 1.2 4.2 3.2 1.3 3.8-2.1 5.7 5.7-2.1 3.8 1.3 3.2L45 22v8l-4.2 1.2-1.3 3.2 2.1 3.8-5.7 5.7-3.8-2.1-3.2 1.3L28 47h-8l-1.2-4.2-3.2-1.3-3.8 2.1-5.7-5.7 2.1-3.8-1.3-3.2L3 30v-8l4.2-1.2 1.3-3.2-2.1-3.8 5.7-5.7 3.8 2.1 3.2-1.3L20 5Z" transform="translate(1 0) scale(.95)" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round"/><circle cx="24" cy="26" r="7" fill="none" stroke="currentColor" stroke-width="2.8"/></symbol>
-              <symbol id="icon-fork-down" viewBox="0 0 48 48"><path d="M8 35h27M12 35V20h18v15M30 25h5l5 10M17 20v-5h10v5M22 5v9m-5-5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="38" r="3" fill="currentColor"/><circle cx="32" cy="38" r="3" fill="currentColor"/></symbol>
-            </svg>
-            <div class="controller-face" id="controller-face" aria-label="Mando nuevo de montacargas, con dos joysticks y seis botones">
-              <div class="brand-plate" aria-hidden="true">MODEL</div>
-              <span class="pilot-led" aria-label="Indicador luminoso del mando; sin telemetría del ESP32"></span>
-              <div class="stick-area left-stick-area">
-                <span class="axis-label axis-up" aria-hidden="true"><svg><use href="#icon-up"></use></svg></span>
-                <span class="axis-label axis-down" aria-hidden="true"><svg><use href="#icon-down"></use></svg></span>
-                <div class="stick" id="drive-stick" data-stick-axis="vertical" role="application" aria-label="Joystick izquierdo. Arriba avanzar, abajo retroceder. Suelta para detener." tabindex="0">
-                  <span class="stick-ring" aria-hidden="true"></span><span class="stick-knob" id="drive-knob" aria-hidden="true"><i></i></span>
-                </div>
-                <span class="stick-caption">AVANZAR <i>·</i> ATRÁS</span>
+        <section
+          id="view-control"
+          class="app-view"
+          aria-labelledby="tab-control"
+        >
+          <button
+            id="control-account"
+            class="account-return"
+            type="button"
+            hidden
+          >
+            Mi cuenta
+          </button>
+          <section
+            id="input-console"
+            class="input-console"
+            aria-labelledby="input-title"
+          >
+            <div class="input-console-heading">
+              <div>
+                <p class="eyebrow">UNA FUENTE ACTIVA</p>
+                <h2 id="input-title">Elige cómo conducir</h2>
               </div>
-              <button class="physical-key center-key" id="key-power-horn" type="button" aria-label="Pulsación corta: claxon. Pulsación larga: encender; función pendiente de habilitar en firmware.">
-                <svg class="button-icon" aria-hidden="true"><use href="#icon-power-horn"></use></svg><span class="key-caption">CLAXON <i>·</i> ENCENDER*</span>
+              <span id="input-mode-label">DEMO · Joysticks</span>
+            </div>
+            <div class="input-toolbar">
+              <label for="input-source"
+                >Modalidad<select id="input-source">
+                  <option value="joystick">Joysticks</option>
+                  <option value="camera">Gestos por cámara</option>
+                  <option value="sensors">Sensores del teléfono</option>
+                  <option value="voice">Voz con IA</option>
+                </select></label
+              >
+              <label class="input-check"
+                ><input id="input-remote" type="checkbox" /> Enviar a AWS</label
+              >
+              <button id="input-emergency" class="input-stop" type="button">
+                ■ DETENER
               </button>
-              <div class="stick-area right-stick-area">
-                <span class="axis-label axis-left" aria-hidden="true"><svg><use href="#icon-left"></use></svg></span>
-                <span class="axis-label axis-right" aria-hidden="true"><svg><use href="#icon-right"></use></svg></span>
-                <div class="stick" id="turn-stick" data-stick-axis="horizontal" role="application" aria-label="Joystick derecho. Izquierda y derecha para girar. Suelta para detener." tabindex="0">
-                  <span class="stick-ring" aria-hidden="true"></span><span class="stick-knob" id="turn-knob" aria-hidden="true"><i></i></span>
-                </div>
-                <span class="stick-caption">GIRO IZQUIERDA <i>·</i> DERECHA</span>
+            </div>
+            <p id="input-notice" role="status">
+              DEMO local: los controles animan el gemelo sin enviar movimientos
+              a AWS.
+            </p>
+            <label class="input-check" id="input-test-label" hidden
+              ><input id="input-test-unit" type="checkbox" /> Confirmo que la
+              unidad 25 de prueba no tiene hardware conectado.</label
+            >
+            <p class="input-help">
+              Para AWS usa Mi cuenta, selecciona una unidad y adquiere su
+              control exclusivo. Cambiar de modalidad cancela la entrada
+              anterior y solicita STOP. El modo nuevo comienza en DEMO.
+            </p>
+            <section
+              id="buyer-control"
+              class="auth-panel"
+              aria-label="Reserva exclusiva de control"
+              hidden
+            >
+              <strong>Control exclusivo</strong>
+              <p role="status" aria-live="polite">
+                Adquiere el control para enviar movimientos o demos.
+              </p>
+              <div class="account-actions">
+                <button type="button" data-acquire>Adquirir control</button>
+                <button type="button" data-release disabled>
+                  Liberar control
+                </button>
               </div>
-              <button class="physical-key speed-key" id="key-speed" type="button" aria-label="Ajustar velocidad"><svg class="button-icon" aria-hidden="true"><use href="#icon-speed"></use></svg><span class="key-caption">VELOCIDAD</span></button>
-              <button class="physical-key light-sound-key" id="key-light-sound" type="button" disabled aria-disabled="true" aria-label="Luces y sonido de la máquina no disponibles. No envía órdenes." title="Salida física sin verificar. No envía órdenes."><svg class="button-icon" aria-hidden="true"><use href="#icon-light-sound"></use></svg><span class="key-caption">LUZ <i>·</i> SONIDO<br>NO DISPONIBLE</span></button>
-              <button class="physical-key fork-up-key" id="key-fork-up" type="button" aria-label="Subir horquilla"><svg class="button-icon" aria-hidden="true"><use href="#icon-fork-up"></use></svg><span class="key-caption">SUBIR</span></button>
-              <button class="physical-key demo-key" id="key-demo" type="button" aria-label="Iniciar la DEMO seleccionada"><svg class="button-icon" aria-hidden="true"><use href="#icon-gear"></use></svg><span class="key-caption">AUTO DEMO</span></button>
-              <button class="physical-key fork-down-key" id="key-fork-down" type="button" aria-label="Bajar horquilla"><svg class="button-icon" aria-hidden="true"><use href="#icon-fork-down"></use></svg><span class="key-caption">BAJAR</span></button>
-            </div>
-            <div class="remote-safety">
-              <div class="remote-feedback"><strong id="current-command">EN ESPERA</strong><span id="action-feedback" role="status" aria-live="polite">Esperando conexión con la API</span></div>
-              <button class="stop-button" id="stop-button" type="button"><span aria-hidden="true">■</span> DETENER</button>
-            </div>
-          </div>
-          <p class="safety-note remote-note"><span aria-hidden="true">ⓘ</span> Claxon: pulsación corta. Encendido remoto no habilitado. Luces y sonido de la máquina: no disponibles; su botón no envía órdenes. La API no confirma movimiento físico.</p>
-        </section>
-
-          <section class="panel demo-panel" aria-labelledby="demo-title">
-            <div class="panel-heading">
-              <div><p class="eyebrow">02 / AUTOMATIZACIÓN</p><h2 id="demo-title">Secuencia DEMO</h2></div>
-              <span class="panel-number">02</span>
-            </div>
-            <p class="section-copy">Elige una secuencia guardada para este vehículo.</p>
-            <label class="form-label" for="demo-select">SECUENCIA DISPONIBLE</label>
-            <select class="form-select demo-select" id="demo-select" disabled><option value="">Cargando DEMOs…</option></select>
-            <div class="demo-actions">
-              <button class="demo-start" id="demo-start" type="button" disabled><span aria-hidden="true">▶</span> Iniciar secuencia</button>
-              <button class="demo-cancel" id="demo-cancel" type="button" disabled>Cancelar</button>
-            </div>
-            <div class="demo-progress" id="demo-status" role="status" aria-live="polite"><span class="progress-mark" aria-hidden="true">◎</span><span>Sin secuencia activa</span></div>
-            <p class="safety-note demo-note">Los tiempos y el orden se ejecutan en el servidor. La DEMO no se reproduce desde el navegador.</p>
+            </section>
+            <section
+              id="input-camera"
+              class="input-panel"
+              hidden
+              aria-label="Control por gestos"
+            >
+              <div class="input-camera-stage">
+                <video id="input-video" autoplay muted playsinline></video
+                ><canvas id="input-landmarks"></canvas>
+              </div>
+              <div class="input-actions">
+                <button id="camera-start">Iniciar cámara</button
+                ><button id="camera-close">Cerrar cámara</button
+                ><button id="camera-calibrate" disabled>Calibrar palmas</button
+                ><button id="camera-arm" disabled>Habilitar gestos</button>
+              </div>
+              <p id="camera-status">Cámara apagada.</p>
+              <p id="camera-arm-state">Desarmado</p>
+              <p class="input-help">
+                Calibra con ambas palmas abiertas. Tras habilitar, vuelve a
+                neutral durante un instante. El vídeo se procesa en tu
+                navegador; no se envía ni graba.
+              </p>
+              <details>
+                <summary>Gestos y ajustes</summary>
+                <label class="input-check"
+                  ><input id="camera-swap" type="checkbox" /> Intercambiar
+                  etiquetas de manos</label
+                ><label class="input-check"
+                  ><input id="camera-invert-drive" type="checkbox" /> Invertir
+                  avance</label
+                ><label class="input-check"
+                  ><input id="camera-invert-turn" type="checkbox" /> Invertir
+                  giro</label
+                >
+                <div class="input-table">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Gesto</th>
+                        <th>Orden</th>
+                        <th>Condición</th>
+                      </tr>
+                    </thead>
+                    <tbody id="camera-gesture-table"></tbody>
+                  </table>
+                </div>
+              </details>
+            </section>
+            <section
+              id="input-sensors"
+              class="input-panel"
+              hidden
+              aria-label="Control por sensores"
+            >
+              <div class="input-actions">
+                <button id="sensor-enable">Activar sensores</button
+                ><button id="sensor-close">Apagar sensores</button
+                ><button id="sensor-calibrate">Calibrar neutral</button>
+              </div>
+              <p id="sensor-status">Sensores apagados.</p>
+              <p id="sensor-reading">Usa el teléfono en vertical.</p>
+              <button id="sensor-hold" class="input-hold" disabled>
+                Mantener habilitación para mover
+              </button>
+              <p id="sensor-arm-state">Desarmado</p>
+              <div class="input-actions">
+                <button id="sensor-horn">Claxon</button
+                ><button id="sensor-speed">Velocidad</button>
+              </div>
+              <p class="input-help">
+                Inclina desde neutral: adelante/atrás y lados. Sacudida vertical
+                con frenado: subir/bajar gancho, pulso de 500 ms. Suelta
+                habilitación para detener; el neutral se conserva.
+              </p>
+              <details>
+                <summary>Sensibilidad y sentidos</summary>
+                <label
+                  >Inclinación de entrada (grados)<input
+                    id="sensor-sensitivity"
+                    type="number"
+                    min="7"
+                    max="25"
+                    value="10" /></label
+                ><label class="input-check"
+                  ><input id="sensor-invert-drive" type="checkbox" /> Invertir
+                  avance</label
+                ><label class="input-check"
+                  ><input id="sensor-invert-turn" type="checkbox" /> Invertir
+                  giro</label
+                >
+              </details>
+            </section>
+            <section
+              id="input-voice"
+              class="input-panel"
+              hidden
+              aria-label="Control por voz con IA"
+            >
+              <div class="input-actions">
+                <button id="voice-record">Grabar instrucción</button
+                ><button id="voice-finish" disabled>Finalizar</button
+                ><button id="voice-cancel-audio">Cancelar audio</button>
+              </div>
+              <p id="voice-state">Micrófono apagado.</p>
+              <audio id="voice-playback" controls hidden></audio>
+              <label for="voice-text"
+                >Texto de prueba (alternativa al audio)<textarea
+                  id="voice-text"
+                  maxlength="300"
+                  rows="2"
+                  placeholder="Por ejemplo: levanta la horquilla"
+                ></textarea>
+              </label>
+              <label for="voice-provider"
+                >Proveedor<select id="voice-provider">
+                  <option value="gemini">Gemini · audio directo</option>
+                  <option value="groq">Groq</option>
+                </select></label
+              >
+              <label class="input-check"
+                ><input id="voice-consent" type="checkbox" /> Autorizo enviar
+                esta grabación o texto al proveedor seleccionado. No incluyas
+                datos sensibles.</label
+              >
+              <div class="input-actions">
+                <button id="voice-interpret">Interpretar con IA</button
+                ><button id="voice-health">Consultar servicio IA</button>
+              </div>
+              <p id="voice-service">Sin verificar</p>
+              <pre id="voice-proposal">Sin propuesta vigente.</pre>
+              <p id="voice-expiry"></p>
+              <div class="input-actions">
+                <button id="voice-confirm" disabled>Confirmar una vez</button
+                ><button id="voice-discard">Descartar propuesta</button>
+              </div>
+              <p class="input-help">
+                La IA sólo propone. Revisa transcripción, orden y duración; cada
+                acción requiere confirmación. En DEMO se anima localmente; AWS
+                necesita la reserva compartida de CONTROL.
+              </p>
+            </section>
+            <details class="input-twin" open>
+              <summary>Gemelo digital · pose estimada</summary>
+              <iframe
+                id="control-twin"
+                title="Gemelo digital del montacargas"
+                src="./gemelo.html?embedded=control"
+                loading="eager"
+              ></iframe>
+              <p class="input-help">
+                En AWS sólo anima eventos WSS válidos. Solicitud, aceptación
+                HTTP y ejecución física son etapas distintas; no hay sensores de
+                posición.
+              </p>
+            </details>
+            <details>
+              <summary>Bitácora de modalidades</summary>
+              <ol id="input-log" class="input-log"></ol>
+            </details>
           </section>
-        </div>
+          <div class="control-layout">
+            <section
+              class="panel commands-panel"
+              aria-labelledby="commands-title"
+            >
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">01 / MANDO 2.4 GHz</p>
+                  <h2 id="commands-title">Control del montacargas</h2>
+                </div>
+                <span class="catalog-count" id="command-count"
+                  >Cargando funciones…</span
+                >
+              </div>
+              <section
+                class="auth-panel"
+                id="auth-panel"
+                aria-label="Autorización de comandos"
+                hidden
+              >
+                <div class="auth-copy">
+                  <strong>Autorizar comandos</strong
+                  ><small id="auth-help"
+                    >La clave se conserva solo en memoria durante esta
+                    pestaña.</small
+                  >
+                </div>
+                <div class="auth-entry">
+                  <label class="visually-hidden" for="api-key-input"
+                    >Clave API</label
+                  >
+                  <input
+                    id="api-key-input"
+                    type="password"
+                    autocomplete="new-password"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    placeholder="Introduce tu API key"
+                  />
+                  <button id="authorize-button" type="button">Autorizar</button>
+                  <button id="forget-key-button" type="button" hidden>
+                    Olvidar
+                  </button>
+                </div>
+                <p id="auth-status" role="status" aria-live="polite">
+                  No se ha guardado ninguna clave.
+                </p>
+              </section>
 
-        <section class="activity-line" aria-label="Último evento recibido">
-          <span class="activity-icon" aria-hidden="true">⌁</span>
-          <div><span class="activity-label">ÚLTIMA ACTUALIZACIÓN EN TIEMPO REAL</span><p id="last-event">Esperando el estado inicial del vehículo…</p></div>
-          <time id="last-event-time"></time>
-        </section>
-        </section>
+              <div class="remote-shell">
+                <svg
+                  class="icon-sprite"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                >
+                  <symbol id="icon-up" viewBox="0 0 24 24">
+                    <path d="M12 3 4.5 12h4.7v8h5.6v-8h4.7L12 3Z" />
+                  </symbol>
+                  <symbol id="icon-down" viewBox="0 0 24 24">
+                    <path d="M12 21 19.5 12h-4.7V4H9.2v8H4.5L12 21Z" />
+                  </symbol>
+                  <symbol id="icon-left" viewBox="0 0 24 24">
+                    <path d="M3 12 12 4.5v4.7h8v5.6h-8v4.7L3 12Z" />
+                  </symbol>
+                  <symbol id="icon-right" viewBox="0 0 24 24">
+                    <path d="M21 12 12 4.5v4.7H4v5.6h8v4.7l9-7.5Z" />
+                  </symbol>
+                  <symbol id="icon-power-horn" viewBox="0 0 48 48">
+                    <path
+                      d="M24 5v15m-10-8a18 18 0 1 0 20 0"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="3.5"
+                      stroke-linecap="round"
+                    />
+                    <path
+                      d="M17 29h5l9-6v17l-9-6h-5z"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M34 28q5 3.5 0 7"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                    />
+                  </symbol>
+                  <symbol id="icon-speed" viewBox="0 0 48 48">
+                    <path
+                      d="M8 34a19 19 0 1 1 32 0M12 33h24M24 26l10-9"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="3"
+                      stroke-linecap="round"
+                    />
+                    <path d="M24 26a3 3 0 1 0 0 .1" fill="currentColor" />
+                    <path
+                      d="m10 19 4 2m3-10 2 4m11-4-2 4m10 4-4 2"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                    />
+                  </symbol>
+                  <symbol id="icon-light-sound" viewBox="0 0 48 48">
+                    <path
+                      d="M15 21a9 9 0 1 1 18 0c0 4-2 6-4 8-.8.8-1 2-1 3h-8c0-1-.2-2.2-1-3-2-2-4-4-4-8Zm6 15h6m-5 4h4"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.6"
+                      stroke-linecap="round"
+                    />
+                    <path
+                      d="M37 18q6 6 0 12m3-16q10 10 0 20"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    />
+                  </symbol>
+                  <symbol id="icon-fork-up" viewBox="0 0 48 48">
+                    <path
+                      d="M8 35h27M12 35V20h18v15M30 25h5l5 10M17 20v-5h10v5M22 14V5m-5 5 5-5 5 5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="3"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <circle cx="16" cy="38" r="3" fill="currentColor" />
+                    <circle cx="32" cy="38" r="3" fill="currentColor" />
+                  </symbol>
+                  <symbol id="icon-gear" viewBox="0 0 48 48">
+                    <path
+                      d="m20 5 8 0 1.2 4.2 3.2 1.3 3.8-2.1 5.7 5.7-2.1 3.8 1.3 3.2L45 22v8l-4.2 1.2-1.3 3.2 2.1 3.8-5.7 5.7-3.8-2.1-3.2 1.3L28 47h-8l-1.2-4.2-3.2-1.3-3.8 2.1-5.7-5.7 2.1-3.8-1.3-3.2L3 30v-8l4.2-1.2 1.3-3.2-2.1-3.8 5.7-5.7 3.8 2.1 3.2-1.3L20 5Z"
+                      transform="translate(1 0) scale(.95)"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.7"
+                      stroke-linejoin="round"
+                    />
+                    <circle
+                      cx="24"
+                      cy="26"
+                      r="7"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.8"
+                    />
+                  </symbol>
+                  <symbol id="icon-fork-down" viewBox="0 0 48 48">
+                    <path
+                      d="M8 35h27M12 35V20h18v15M30 25h5l5 10M17 20v-5h10v5M22 5v9m-5-5 5 5 5-5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="3"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <circle cx="16" cy="38" r="3" fill="currentColor" />
+                    <circle cx="32" cy="38" r="3" fill="currentColor" />
+                  </symbol>
+                </svg>
+                <div
+                  class="controller-face"
+                  id="controller-face"
+                  aria-label="Mando nuevo de montacargas, con dos joysticks y seis botones"
+                >
+                  <div class="brand-plate" aria-hidden="true">MODEL</div>
+                  <span
+                    class="pilot-led"
+                    aria-label="Indicador luminoso del mando; sin telemetría del ESP32"
+                  ></span>
+                  <div class="stick-area left-stick-area">
+                    <span class="axis-label axis-up" aria-hidden="true"
+                      ><svg><use href="#icon-up"></use></svg
+                    ></span>
+                    <span class="axis-label axis-down" aria-hidden="true"
+                      ><svg><use href="#icon-down"></use></svg
+                    ></span>
+                    <div
+                      class="stick"
+                      id="drive-stick"
+                      data-stick-axis="vertical"
+                      role="application"
+                      aria-label="Joystick izquierdo. Arriba avanzar, abajo retroceder. Suelta para detener."
+                      tabindex="0"
+                    >
+                      <span class="stick-ring" aria-hidden="true"></span
+                      ><span
+                        class="stick-knob"
+                        id="drive-knob"
+                        aria-hidden="true"
+                        ><i></i
+                      ></span>
+                    </div>
+                    <span class="stick-caption">AVANZAR <i>·</i> ATRÁS</span>
+                  </div>
+                  <button
+                    class="physical-key center-key"
+                    id="key-power-horn"
+                    type="button"
+                    aria-label="Pulsación corta: claxon. Pulsación larga: encender; función pendiente de habilitar en firmware."
+                  >
+                    <svg class="button-icon" aria-hidden="true">
+                      <use href="#icon-power-horn"></use></svg
+                    ><span class="key-caption">CLAXON <i>·</i> ENCENDER*</span>
+                  </button>
+                  <div class="stick-area right-stick-area">
+                    <span class="axis-label axis-left" aria-hidden="true"
+                      ><svg><use href="#icon-left"></use></svg
+                    ></span>
+                    <span class="axis-label axis-right" aria-hidden="true"
+                      ><svg><use href="#icon-right"></use></svg
+                    ></span>
+                    <div
+                      class="stick"
+                      id="turn-stick"
+                      data-stick-axis="horizontal"
+                      role="application"
+                      aria-label="Joystick derecho. Izquierda y derecha para girar. Suelta para detener."
+                      tabindex="0"
+                    >
+                      <span class="stick-ring" aria-hidden="true"></span
+                      ><span
+                        class="stick-knob"
+                        id="turn-knob"
+                        aria-hidden="true"
+                        ><i></i
+                      ></span>
+                    </div>
+                    <span class="stick-caption"
+                      >GIRO IZQUIERDA <i>·</i> DERECHA</span
+                    >
+                  </div>
+                  <button
+                    class="physical-key speed-key"
+                    id="key-speed"
+                    type="button"
+                    aria-label="Ajustar velocidad"
+                  >
+                    <svg class="button-icon" aria-hidden="true">
+                      <use href="#icon-speed"></use></svg
+                    ><span class="key-caption">VELOCIDAD</span>
+                  </button>
+                  <button
+                    class="physical-key light-sound-key"
+                    id="key-light-sound"
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    aria-label="Luces y sonido de la máquina no disponibles. No envía órdenes."
+                    title="Salida física sin verificar. No envía órdenes."
+                  >
+                    <svg class="button-icon" aria-hidden="true">
+                      <use href="#icon-light-sound"></use></svg
+                    ><span class="key-caption"
+                      >LUZ <i>·</i> SONIDO<br />NO DISPONIBLE</span
+                    >
+                  </button>
+                  <button
+                    class="physical-key fork-up-key"
+                    id="key-fork-up"
+                    type="button"
+                    aria-label="Subir horquilla"
+                  >
+                    <svg class="button-icon" aria-hidden="true">
+                      <use href="#icon-fork-up"></use></svg
+                    ><span class="key-caption">SUBIR</span>
+                  </button>
+                  <button
+                    class="physical-key demo-key"
+                    id="key-demo"
+                    type="button"
+                    aria-label="Iniciar la DEMO seleccionada"
+                  >
+                    <svg class="button-icon" aria-hidden="true">
+                      <use href="#icon-gear"></use></svg
+                    ><span class="key-caption">AUTO DEMO</span>
+                  </button>
+                  <button
+                    class="physical-key fork-down-key"
+                    id="key-fork-down"
+                    type="button"
+                    aria-label="Bajar horquilla"
+                  >
+                    <svg class="button-icon" aria-hidden="true">
+                      <use href="#icon-fork-down"></use></svg
+                    ><span class="key-caption">BAJAR</span>
+                  </button>
+                </div>
+                <div class="remote-safety">
+                  <div class="remote-feedback">
+                    <strong id="current-command">EN ESPERA</strong
+                    ><span id="action-feedback" role="status" aria-live="polite"
+                      >Esperando conexión con la API</span
+                    >
+                  </div>
+                  <button class="stop-button" id="stop-button" type="button">
+                    <span aria-hidden="true">■</span> DETENER
+                  </button>
+                </div>
+              </div>
+              <p class="safety-note remote-note">
+                <span aria-hidden="true">ⓘ</span> Claxon: pulsación corta.
+                Encendido remoto no habilitado. Luces y sonido de la máquina: no
+                disponibles; su botón no envía órdenes. La API no confirma
+                movimiento físico.
+              </p>
+            </section>
 
-        <section id="view-monitor" class="app-view monitor-view" aria-labelledby="tab-monitor" hidden>
-          <div class="monitor-heading">
-            <div><p class="eyebrow">01 / OBSERVABILIDAD</p><h2>Monitoreo del vehículo</h2><p>Estado reportado y movimientos individuales confirmados por la API.</p></div>
-            <button id="monitor-refresh" class="refresh-button" type="button" aria-label="Actualizar estado e historial">↻ <span>Sincronizar</span></button>
+            <section class="panel demo-panel" aria-labelledby="demo-title">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">02 / AUTOMATIZACIÓN</p>
+                  <h2 id="demo-title">Secuencia DEMO</h2>
+                </div>
+                <span class="panel-number">02</span>
+              </div>
+              <p class="section-copy">
+                Elige una secuencia guardada para este vehículo.
+              </p>
+              <label class="form-label" for="demo-select"
+                >SECUENCIA DISPONIBLE</label
+              >
+              <select class="form-select demo-select" id="demo-select" disabled>
+                <option value="">Cargando DEMOs…</option>
+              </select>
+              <div class="demo-actions">
+                <button
+                  class="demo-start"
+                  id="demo-start"
+                  type="button"
+                  disabled
+                >
+                  <span aria-hidden="true">▶</span> Iniciar secuencia
+                </button>
+                <button
+                  class="demo-cancel"
+                  id="demo-cancel"
+                  type="button"
+                  disabled
+                >
+                  Cancelar
+                </button>
+              </div>
+              <div
+                class="demo-progress"
+                id="demo-status"
+                role="status"
+                aria-live="polite"
+              >
+                <span class="progress-mark" aria-hidden="true">◎</span
+                ><span>Sin secuencia activa</span>
+              </div>
+              <p class="safety-note demo-note">
+                Los tiempos y el orden se ejecutan en el servidor. La DEMO no se
+                reproduce desde el navegador.
+              </p>
+            </section>
           </div>
-          <article class="panel latest-panel" aria-labelledby="latest-title" aria-live="polite">
+
+          <section class="activity-line" aria-label="Último evento recibido">
+            <span class="activity-icon" aria-hidden="true">⌁</span>
+            <div>
+              <span class="activity-label"
+                >ÚLTIMA ACTUALIZACIÓN EN TIEMPO REAL</span
+              >
+              <p id="last-event">Esperando el estado inicial del vehículo…</p>
+            </div>
+            <time id="last-event-time"></time>
+          </section>
+        </section>
+
+        <section
+          id="view-monitor"
+          class="app-view monitor-view"
+          aria-labelledby="tab-monitor"
+          hidden
+        >
+          <div class="monitor-heading">
+            <div>
+              <p class="eyebrow">01 / OBSERVABILIDAD</p>
+              <h2>Monitoreo del vehículo</h2>
+              <p>
+                Estado reportado y movimientos individuales confirmados por la
+                API.
+              </p>
+            </div>
+            <button
+              id="monitor-refresh"
+              class="refresh-button"
+              type="button"
+              aria-label="Actualizar estado e historial"
+            >
+              ↻ <span>Sincronizar</span>
+            </button>
+          </div>
+          <article
+            class="panel latest-panel"
+            aria-labelledby="latest-title"
+            aria-live="polite"
+          >
             <div class="latest-icon" aria-hidden="true">⌁</div>
             <div class="latest-content">
-              <p class="eyebrow" id="latest-title">ÚLTIMO MOVIMIENTO O ESTADO REPORTADO</p>
+              <p class="eyebrow" id="latest-title">
+                ÚLTIMO MOVIMIENTO O ESTADO REPORTADO
+              </p>
               <h3 id="monitor-latest-command">Cargando estado…</h3>
               <p id="monitor-latest-vehicle">Montacargas IoT · Vehículo 1</p>
-              <div class="latest-meta"><span id="monitor-latest-code"></span><time id="monitor-latest-time"></time></div>
+              <div class="latest-meta">
+                <span id="monitor-latest-code"></span
+                ><time id="monitor-latest-time"></time>
+              </div>
               <small id="monitor-latest-source">Consultando la API…</small>
             </div>
           </article>
           <section class="panel history-panel" aria-labelledby="history-title">
-            <div class="panel-heading"><div><p class="eyebrow">02 / PERSISTENCIA</p><h2 id="history-title">Últimos movimientos</h2></div><span id="history-count" class="catalog-count">Cargando…</span></div>
-            <p id="history-message" class="history-message" role="status" aria-live="polite">Consultando historial persistido…</p>
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">02 / PERSISTENCIA</p>
+                <h2 id="history-title">Últimos movimientos</h2>
+              </div>
+              <span id="history-count" class="catalog-count">Cargando…</span>
+            </div>
+            <p
+              id="history-message"
+              class="history-message"
+              role="status"
+              aria-live="polite"
+            >
+              Consultando historial persistido…
+            </p>
             <div class="history-table-wrap" id="history-table-wrap" hidden>
               <table class="history-table">
-                <caption class="visually-hidden">Hasta diez movimientos individuales persistidos del vehículo</caption>
-                <thead><tr><th scope="col">#</th><th scope="col">Movimiento</th><th scope="col">Fecha</th><th scope="col">Hora</th></tr></thead>
+                <caption class="visually-hidden">
+                  Hasta diez movimientos individuales persistidos del vehículo
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Movimiento</th>
+                    <th scope="col">Fecha</th>
+                    <th scope="col">Hora</th>
+                  </tr>
+                </thead>
                 <tbody id="history-rows"></tbody>
               </table>
             </div>
           </section>
-          <p class="monitor-disclaimer"><span aria-hidden="true">ⓘ</span> WSS confirma eventos recibidos por esta sesión. La API confirma solicitudes; el historial representa persistencia reportada por el backend. Ninguno confirma por sí solo movimiento físico.</p>
+          <p class="monitor-disclaimer">
+            <span aria-hidden="true">ⓘ</span> WSS confirma eventos recibidos por
+            esta sesión. La API confirma solicitudes; el historial representa
+            persistencia reportada por el backend. Ninguno confirma por sí solo
+            movimiento físico.
+          </p>
         </section>
-        <section id="view-admin" class="app-view account-view" aria-labelledby="tab-admin" hidden>
-          <div class="account-heading"><div><h2 id="account-title">Mi cuenta</h2><p id="account-user">Inicia sesión para administrar tus vehículos.</p></div><button type="button" id="account-logout" class="presentation-button" hidden>Cerrar sesión</button></div>
+        <section
+          id="view-admin"
+          class="app-view account-view"
+          aria-labelledby="tab-admin"
+          hidden
+        >
+          <div class="account-heading">
+            <div>
+              <h2 id="account-title">Mi cuenta</h2>
+              <p id="account-user">
+                Inicia sesión para administrar tus vehículos.
+              </p>
+            </div>
+            <button
+              type="button"
+              id="account-logout"
+              class="presentation-button"
+              hidden
+            >
+              Cerrar sesión
+            </button>
+          </div>
           <p id="account-message" role="status" aria-live="polite"></p>
           <div class="account-toolbar">
-            <button type="button" id="account-catalog" aria-expanded="false" aria-controls="public-catalog" hidden>Explorar catálogo público</button>
-            <button type="button" id="account-signin" hidden>Iniciar sesión</button>
-            <span id="account-location" role="status" aria-live="polite">Acceso a mi cuenta</span>
+            <button
+              type="button"
+              id="account-catalog"
+              aria-expanded="false"
+              aria-controls="public-catalog"
+              hidden
+            >
+              Explorar catálogo público
+            </button>
+            <button type="button" id="account-signin" hidden>
+              Iniciar sesión
+            </button>
+            <span id="account-location" role="status" aria-live="polite"
+              >Acceso a mi cuenta</span
+            >
           </div>
-          <section id="guest-trial" class="panel account-panel" hidden aria-label="Prueba temporal de Invitado"></section>
-          <section id="public-catalog" class="panel account-panel" hidden aria-label="Catálogo público"></section>
+          <section
+            id="guest-trial"
+            class="panel account-panel"
+            hidden
+            aria-label="Prueba temporal de Invitado"
+          ></section>
+          <section
+            id="public-catalog"
+            class="panel account-panel"
+            hidden
+            aria-label="Catálogo público"
+          ></section>
           <form id="account-login" class="panel account-login">
             <div class="login-visual">
               <p class="login-kicker">MODEL · CONTROL IoT</p>
-              <h3>Tu montacargas.<br><span>Todo bajo control.</span></h3>
-              <img src="./assets/montacargas.webp" width="540" height="360" alt="Ilustración de un montacargas amarillo y negro" decoding="async">
-              <p class="login-visual-copy">Control, monitoreo y administración en una sola plataforma.</p>
+              <h3>Tu montacargas.<br /><span>Todo bajo control.</span></h3>
+              <img
+                src="./assets/montacargas.webp"
+                width="540"
+                height="360"
+                alt="Ilustración de un montacargas amarillo y negro"
+                decoding="async"
+              />
+              <p class="login-visual-copy">
+                Control, monitoreo y administración en una sola plataforma.
+              </p>
             </div>
             <div class="login-fields">
               <p class="login-kicker">ACCESO A LA PLATAFORMA</p>
               <h3>Iniciar sesión</h3>
-              <p class="login-description">Ingresa a tu cuenta para acceder a tus vehículos.</p>
-              <label>Correo<input name="correo" type="email" required autocomplete="username" placeholder="tu@correo.com"></label>
-              <label>Contraseña<input name="password" type="password" required autocomplete="current-password" placeholder="Tu contraseña"></label>
+              <p class="login-description">
+                Ingresa a tu cuenta para acceder a tus vehículos.
+              </p>
+              <label
+                >Correo<input
+                  name="correo"
+                  type="email"
+                  required
+                  autocomplete="username"
+                  placeholder="tu@correo.com"
+              /></label>
+              <label
+                >Contraseña<input
+                  name="password"
+                  type="password"
+                  required
+                  autocomplete="current-password"
+                  placeholder="Tu contraseña"
+              /></label>
               <button type="submit">Entrar</button>
-              <p class="login-help">Utiliza la cuenta proporcionada por el administrador.</p>
+              <p class="login-help">
+                Utiliza la cuenta proporcionada por el administrador.
+              </p>
             </div>
           </form>
           <div id="account-content" hidden>
-            <nav id="account-menu" class="account-menu" aria-label="Gestión de la cuenta"></nav>
+            <nav
+              id="account-menu"
+              class="account-menu"
+              aria-label="Gestión de la cuenta"
+            ></nav>
             <div id="account-workspace"></div>
           </div>
         </section>
       </main>
 
-      <footer class="footer"><span>CONTROL IoT <span class="footer-separator">/</span> MONTACARGAS</span><span>Desarrollado por <strong>León Hernández Iran Pascual</strong> · 2026</span></footer>
+      <footer class="footer">
+        <span
+          >CONTROL IoT <span class="footer-separator">/</span> MONTACARGAS</span
+        ><span
+          >Desarrollado por <strong>León Hernández Iran Pascual</strong> ·
+          2026</span
+        >
+      </footer>
     </div>
     <script type="module" src="./js/main.js"></script>
     <script type="module" src="./js/administration.js"></script>

@@ -75,4 +75,4 @@ identificarse antes de elegir datos para la entrega final.
 
 ## Práctica 5.4 · modelo del montacargas con gancho
 
-En la rama `practica-5-4-gemelo-digital`, abrir `gemelo.html` para revisar el modelo propio articulado en DEMO local. [Guía de revisión y ejecución](docs/gemelo-5-4/README.md) · [referencias y medidas pendientes](docs/gemelo-5-4/MODELO-Y-MEDIDAS.md). Es la fase de geometría: todavía no integra las cuatro fuentes ni habilita REAL.
+En la rama `practica-5-4-gemelo-digital`, abrir `gemelo.html` para revisar el modelo propio articulado en DEMO local. [Guía de revisión y ejecución](docs/gemelo-5-4/README.md) · [referencias y medidas pendientes](docs/gemelo-5-4/MODELO-Y-MEDIDAS.md). CONTROL integra joysticks, cámara, sensores y voz con una sola sesión, reserva y fuente activa. Inicia en DEMO; AWS requiere habilitación explícita. Consulta la guía para probar la unidad 25.

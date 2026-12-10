@@ -931,3 +931,4 @@ label {
     grid-template-columns: 100px minmax(0, 1fr);
   }
 }
+body.embedded-control{height:100dvh;padding:0;overflow:hidden;}.embedded-control .twin-header,.embedded-control .inspector,.embedded-control footer,.embedded-control .model-notice{display:none!important;}.embedded-control .twin-layout{display:block;height:100dvh;min-height:0;}.embedded-control .studio{height:100dvh;padding:10px;box-sizing:border-box;}.embedded-control .studio-toolbar{margin-bottom:8px;}.embedded-control .studio-toolbar .toolbar-actions{display:none;}.embedded-control .studio-toolbar strong{font-size:16px;}.embedded-control #viewport{min-height:0;flex:1;}.embedded-control .studio-status{font-size:10px;padding:8px 0;}.embedded-control .viewport-top{top:8px;left:8px;right:8px;}.embedded-control .model-chip{font-size:8px;padding:4px;}

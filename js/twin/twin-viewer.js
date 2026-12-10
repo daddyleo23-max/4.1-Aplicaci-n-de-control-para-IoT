@@ -6,8 +6,16 @@ import { buildForklift } from "./twin-model.js";
 import { TwinMotion } from "./twin-motion.js";
 import { TwinPlayground } from "./twin-playground.js";
 import { buildPlaygroundView } from "./twin-playground-view.js";
+import { TwinSync } from "./twin-sync.js";
 import { initializeTwinConnection } from "./twin-connection.js";
 import { DIMENSIONS } from "./twin-config.js";
+const embedded =
+  new URLSearchParams(location.search).get("embedded") === "control" &&
+  window.parent !== window;
+if (embedded) document.body.classList.add("embedded-control");
+let embeddedSync,
+  embeddedMode = "DEMO",
+  embeddedContext = "";
 const $ = (id) => document.getElementById(id);
 const viewport = $("viewport"),
   loading = $("loading");
@@ -260,6 +268,11 @@ function resize() {
   renderer.setSize(width, height, false);
 }
 function stop(reason = "DETENER local") {
+  if (embedded && reason === "DETENER local")
+    window.parent.postMessage(
+      { app: "CONTROL_TWIN_V1", type: "request-stop" },
+      location.origin,
+    );
   silenceHorn();
   connection?.stop(reason);
   heldKeys.clear();
@@ -338,6 +351,7 @@ function render(now) {
   controls.update();
   renderer.render(scene, camera);
   connection?.rendered();
+  embeddedSync?.rendered();
   reflectPose();
   reflectSpeed();
   frames++;
@@ -662,7 +676,7 @@ $("close-reference").onclick = () => $("reference-dialog").close();
 for (const button of document.querySelectorAll("[data-ref]"))
   button.onclick = () => showRef(button.dataset.ref);
 
-if (motion)
+if (motion && !embedded)
   connection = initializeTwinConnection({
     motion,
     setMode(monitor) {
@@ -726,3 +740,94 @@ if (motion)
       reflectSpeed();
     },
   });
+
+if (motion && embedded) {
+  const ready = () =>
+    window.parent.postMessage(
+      { app: "CONTROL_TWIN_V1", type: "ready" },
+      location.origin,
+    );
+  embeddedSync = new TwinSync(motion, {
+    onStatus: (message) => text("pose-state", message),
+    onCommand: (event) => {
+      text(
+        "last-command",
+        "WSS · " +
+          event.comando +
+          (event.comandos?.[1] ? " + " + event.comandos[1].comando : ""),
+      );
+      if (event.comando === "SONIDO") void soundHorn();
+    },
+    onLatency: (ms) =>
+      text(
+        "pose-state",
+        "Pose estimada · WSS → render " + ms.toFixed(1) + " ms",
+      ),
+  });
+  $("drive-pad").hidden = true;
+  yard.root.visible = false;
+  motion.environment = null;
+  setView("iso");
+  window.addEventListener("message", (event) => {
+    if (
+      event.origin !== location.origin ||
+      event.source !== window.parent ||
+      event.data?.app !== "CONTROL_TWIN_V1"
+    )
+      return;
+    const data = event.data;
+    if (data.type === "hello") {
+      ready();
+      return;
+    }
+    if (data.type === "stop") {
+      motion.stop();
+      text("last-command", "DETENER local");
+      return;
+    }
+    if (data.type === "context") {
+      const signature = JSON.stringify(data);
+      if (signature === embeddedContext) return;
+      embeddedContext = signature;
+      const changedMode = embeddedMode !== data.mode,
+        previousEnvironment = motion.environment;
+      embeddedMode = data.mode;
+      motion.stop();
+      motion.environment = data.mode === "DEMO" ? playground : null;
+      yard.root.visible = data.mode === "DEMO";
+      if (changedMode || previousEnvironment !== motion.environment) {
+        motion.reset();
+        yard.sync();
+        setView(data.mode === "DEMO" ? "yard" : "iso");
+      }
+      if (data.mode === "AWS") {
+        try {
+          embeddedSync.configure(
+            data.unit,
+            Array.isArray(data.catalog) ? data.catalog : [],
+          );
+          embeddedSync.connection(data.online === true);
+          if (data.armed === true) embeddedSync.arm();
+        } catch {
+          embeddedSync.disarm("Catálogo o sesión sin verificar.");
+        }
+        text("model-state", "AWS · animación sólo por WSS");
+      } else {
+        embeddedSync.disarm("DEMO local · sin órdenes físicas");
+        text("model-state", "DEMO · " + (data.source || "joystick"));
+      }
+      return;
+    }
+    if (data.type === "event" && embeddedMode === "AWS") {
+      embeddedSync.receive(data.event);
+      return;
+    }
+    if (data.type === "local" && embeddedMode === "DEMO") {
+      if (motion.command(data.name, data.options || {})) {
+        text("last-command", "DEMO · " + data.name);
+        if (data.name === "SONIDO") void soundHorn();
+      }
+    }
+  });
+  ready();
+}

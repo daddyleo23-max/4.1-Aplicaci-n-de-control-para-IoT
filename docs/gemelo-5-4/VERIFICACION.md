@@ -37,3 +37,11 @@
 - Se confirmó que el backend público todavía no anunciaba `control_compuesto` y que `MovimientoRequest` no exponía `id_comando_giro`. Se preparó `tools/actualizar_mando_5_4.py`: compila los cuatro archivos propuestos, conserva CORS, crea respaldo/SHA256, es idempotente y no ejecuta SQL. Validado contra el código anterior al soporte combinado (`87b2a09^`); pendiente aplicar en Windows y verificar el resultado real.
 - Corrección del mando publicada por PR #1 (`a422495566306fb512548190b246e1cc30799553`), con despliegue GitHub Pages confirmado exitoso. Sólo se publicaron los cinco archivos del mando y sus pruebas; el gemelo permanece en la rama 5.4.
 - No se presenta la prueba sintética como validación física. La dirección y las velocidades siguen siendo estimaciones y las modalidades CV/sensores/voz todavía requieren su arbitraje integrado posterior.
+
+## Integración de entradas · 9 de diciembre de 2026
+
+- 51/51 pruebas de entradas y arbitraje; 35/35 de gemelo; 14/14 de mando sostenido. Incluyen cancelación durante STOP y liberación de cámaras con permisos tardíos.
+- Navegador: selector, paneles, gemelo embebido con pista en DEMO, STOP fijo, diseño móvil de 390×844 y consola sin errores JavaScript.
+- Transportes sintéticos aislados de AWS: sesión y reserva compartidas, cero escrituras de movimientos en DEMO, confirmación de voz única y STOP, cambio de fuente, pérdida de WSS, neutral preservado y respuesta IA tardía descartada.
+- Los apartados anteriores registran etapas históricas; el arbitraje posterior ya está implementado. El usuario confirmó antes el backend combinado y las aplicaciones independientes, no todavía la captura real de esta interfaz nueva.
+- Sin cambios a RDS, Caddy o secretos. La ejecución física, precisión sensorial y permisos en teléfono requieren comprobación del usuario.

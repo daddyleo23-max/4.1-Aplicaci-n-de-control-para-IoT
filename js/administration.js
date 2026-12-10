@@ -781,5 +781,5 @@ if (config.sessionAuth) {
     finally { setAccountSession(null); showIdentity(); }
   }));
   showIdentity();
-  if (!location.hash || location.hash === '#control') $('#tab-admin').click();
+  if (location.hash === '#cuenta') $('#tab-admin').click();
 }

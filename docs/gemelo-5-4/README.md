@@ -2,6 +2,24 @@
 
 Esta fase desarrolla el modelo propio **dentro del repositorio CONTROL**, en la rama `practica-5-4-gemelo-digital`. La copia funcional de `main` se conserva. El acceso «Gemelo 3D · Vista previa» de CONTROL abre `gemelo.html`; no altera los comandos existentes.
 
+## CONTROL integrado · cuatro modalidades
+
+Abre `index.html#control`. El selector **Modalidad** reúne Joysticks, Gestos por cámara, Sensores del teléfono y Voz con IA. Sólo una fuente produce órdenes. La app inicia en DEMO local, sin movimientos REST; el gemelo muestra la pista recreativa. Cambiar de fuente cancela entradas y propuestas, cierra la captura anterior, espera la parada remota si estaba habilitada y vuelve a DEMO.
+
+Para AWS: entra una sola vez en **Mi cuenta**, elige la unidad autorizada y adquiere el control exclusivo. Regresa a CONTROL, elige modalidad y marca **Enviar a AWS**. Las modalidades nuevas se limitan a la unidad 25 de prueba y exigen confirmar que no tiene hardware. Reutilizan token en memoria, catálogo, reserva y canal WSS del CONTROL. El joystick mantiene las unidades autorizadas existentes.
+
+- Cámara: activar cámara, calibrar con ambas palmas abiertas y solicitar habilitación manteniendo neutral. Conserva el motor de 21 landmarks de 5.1; perder manos o un gesto ambiguo desarma. Los recursos MediaPipe se descargan al activarla; el vídeo se procesa en el navegador.
+- Sensores: activar permisos desde el teléfono en vertical, calibrar neutral y mantener habilitación. El neutral se conserva al alternar DEMO/AWS. Al soltar se detiene. Inclinaciones controlan traslación/dirección; sacudidas verticales con frenado generan pulsos de elevación de 500 ms. Claxon y velocidad son botones de una sola acción.
+- Voz: grabar o escribir, autorizar envío al proveedor, interpretar y revisar el JSON. Confirmar consume la propuesta una sola vez; caduca a los 30 s. Cambiar modalidad, cuenta, proveedor o texto cancela la propuesta y descarta respuestas tardías. La clave Gemini/Groq permanece en el auxiliar privado de AWS.
+
+`ControlArbiter` serializa y valida las órdenes de todas las entradas. STOP/Escape, pérdida de conexión y cambio de cuenta desarman; la reconexión no rehabilita AWS. La parada requiere red para alcanzar el servidor. El iframe recibe contexto y eventos mediante un puente del mismo origen, nunca credenciales. En AWS anima únicamente eventos WSS validados, no respuestas HTTP ni clics. No hay telemetría de pose ni confirmación física.
+
+La DEMO local y las secuencias DEMO guardadas del servidor son funciones distintas: estas últimas siguen exigiendo joystick, reserva y AWS habilitado.
+
+### Verificación de la integración
+
+`npm run test:inputs` (51 pruebas), `npm run test:twin` (35) y `npm run test:control` (14). Se revisó la interfaz a 390×844 y escritorio, y el flujo con transportes sintéticos: DEMO sin escrituras, reserva única, voz confirmada, STOP al cambiar, neutral conservado, desconexión sin rearme y descarte de IA tardía. No se usaron credenciales reales ni se enviaron movimientos físicos en estas pruebas. Falta verificar permisos y captura real desde el teléfono del usuario dentro de esta interfaz final.
+
 ## Abrir localmente
 
 Desde la raíz de esta copia de trabajo:
@@ -42,7 +60,7 @@ node tools/export-twin.mjs
 
 Se verifica geometría sin NaN, jerarquía y movimientos de hijos, centros fijos en dirección, límites, signos, duración de pulso y STOP. El archivo GLB se puede inspeccionar con cualquier visor compatible con glTF e instancias. El objetivo orientativo de tamaño es menos de 10 MB; se mide el archivo generado, no se inventa el resultado.
 
-La medición física, comparación de errores dimensionales, validación en móvil físico, arbitraje joystick/gestos/sensores/voz y sincronización REAL/WSS quedan pendientes. Las pruebas de las prácticas anteriores no se atribuyen automáticamente a esta integración nueva.
+La medición física, comparación de errores dimensionales y validación de esta nueva interfaz integrada en móvil físico quedan pendientes. El arbitraje y la sincronización WSS ya están implementados, como se explica al inicio. Las pruebas de las prácticas anteriores no se atribuyen automáticamente a esta integración nueva.
 
 ## Pista recreativa local
 
@@ -60,7 +78,7 @@ Los impactos lentos despiertan los conos en reposo; el umbral del motor se ajust
 
 ## Escucha de eventos WSS en el gemelo
 
-La integración se prueba por etapas. Esta etapa añade **observación WSS autenticada**, dentro del mismo repositorio CONTROL; todavía no habilita el envío físico desde el visor ni fusiona los cuatro capturadores en un único mando.
+El visor independiente `gemelo.html` conserva su modo de **observación WSS autenticada**, sin enviar movimientos. La entrada integrada en `index.html#control` sí usa el arbitraje compartido descrito al inicio.
 
 1. Abre `http://localhost:8080/gemelo.html` usando `npm run preview:twin`. Ese origen ya está autorizado por el backend; `127.0.0.1:8084` sirve para inspeccionar el modelo, pero no está autorizado para consultas desde el navegador. No cambies CORS para usar este visor local.
 2. En «Conectar con AWS · sólo escucha», inicia sesión con tu cuenta de CONTROL. Las credenciales se envían al login existente; la contraseña se limpia del formulario y el token sólo vive en memoria de esa pestaña, sin almacenamiento persistente ni parámetros URL.
@@ -87,7 +105,7 @@ Se aceptan `movimiento` y `demo_movimiento` de la unidad exacta y del catálogo 
 
 La latencia mostrada mide **recepción en el navegador → siguiente render**, no micrófono/IA → ejecución física ni retardo total de red. El catálogo y las órdenes actuales no aportan sensores de posición: el rótulo permanece «pose estimada / posición física desconocida».
 
-Pendientes: comprobar con la sesión real y órdenes nuevas de la unidad 25, centralizar las cuatro modalidades con arbitraje común, envío autorizado con reserva y STOP físico, mediciones reales y prueba supervisada del vehículo. Esta etapa no se presenta como REAL operativo terminado.
+El usuario confirmó previamente recepción y animación de órdenes de las cuatro aplicaciones independientes y del CONTROL sostenido. Esa comprobación no sustituye la prueba del nuevo flujo integrado en un teléfono ni la medición del vehículo físico.
 
 
 ## Mando sostenido y giro combinado
