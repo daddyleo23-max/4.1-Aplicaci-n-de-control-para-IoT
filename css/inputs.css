@@ -1063,3 +1063,61 @@ body:not(.control-expanded) .input-controls .remote-safety {
     aspect-ratio: auto;
   }
 }
+
+/* Phone operation: restore the dedicated landscape joystick view. */
+@media (max-width: 1000px) and (orientation: landscape) {
+  body[data-input-source="joystick"]:has(#view-control:not([hidden])) {
+    overflow: hidden;
+  }
+  body[data-input-source="joystick"]:has(#view-control:not([hidden]))
+    :is(.topbar, .intro-row, .status-grid, .view-nav, .activity-line, .footer,
+        .input-configuration, .input-twin, .control-automation, .input-console-heading) {
+    display: none;
+  }
+  body[data-input-source="joystick"]:has(#view-control:not([hidden])) .input-console {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  body[data-input-source="joystick"] .input-workspace {
+    display: block;
+    margin: 0;
+  }
+  body[data-input-source="joystick"] .input-controls .commands-panel .panel-heading {
+    display: none;
+  }
+  body[data-input-source="joystick"] .input-controls .remote-shell {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    min-height: 100dvh;
+    padding: 6px max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left));
+    background: #111415;
+    overflow: hidden;
+  }
+  body[data-input-source="joystick"]:not(.control-expanded)
+    .app-shell .input-controls .commands-panel .controller-face {
+    width: min(94vw, 170dvh);
+    max-width: none;
+  }
+  body[data-input-source="joystick"] .input-controls .remote-safety {
+    position: absolute;
+    inset: 8px 10px auto auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    z-index: 4;
+  }
+  body[data-input-source="joystick"] .input-controls .remote-feedback {
+    display: none;
+  }
+}
+@media (max-width: 1000px) and (orientation: landscape) {
+  body[data-input-source="joystick"] .input-controls .remote-safety #stop-button {
+    display: grid;
+  }
+  body[data-input-source="joystick"]:has(#view-control:not([hidden])) #control-account:not([hidden]) {
+    z-index: 46;
+  }
+}
